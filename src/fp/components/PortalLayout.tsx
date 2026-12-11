@@ -7,13 +7,13 @@ import { useEffect, useState } from "react";
 // On a phone it's one column; minmax(0, 1fr) keeps that column to the
 // screen's width rather than its widest content.
 const NO_NOTES = {
-  open: "lg:grid-cols-[180px_minmax(0,1fr)]",
+  open: "lg:grid-cols-[188px_minmax(0,1fr)]",
   closed: "lg:grid-cols-[40px_minmax(0,1fr)]",
 };
 const COLUMNS = {
-  "open-open": "lg:grid-cols-[180px_minmax(0,1fr)_minmax(300px,380px)]",
-  "closed-open": "lg:grid-cols-[40px_minmax(0,1fr)_minmax(300px,380px)]",
-  "open-closed": "lg:grid-cols-[180px_minmax(0,1fr)_40px]",
+  "open-open": "lg:grid-cols-[188px_minmax(0,1fr)_minmax(280px,360px)]",
+  "closed-open": "lg:grid-cols-[40px_minmax(0,1fr)_minmax(280px,360px)]",
+  "open-closed": "lg:grid-cols-[188px_minmax(0,1fr)_40px]",
   "closed-closed": "lg:grid-cols-[40px_minmax(0,1fr)_40px]",
 };
 
@@ -36,10 +36,17 @@ function useRemembered(key: string) {
 export default function PortalLayout({ weeks, notes, children }: { weeks: React.ReactNode; notes?: React.ReactNode; children: React.ReactNode }) {
   const [weeksOpen, setWeeksOpen] = useRemembered("portal:weeks");
   const [notesOpen, setNotesOpen] = useRemembered("portal:notes");
+  // On phones the weeks are a strip you scroll sideways: start it at the
+  // open week rather than week 0.
+  useEffect(() => {
+    const open = document.querySelector<HTMLElement>('nav[aria-label="Weeks"] [aria-current="page"]');
+    const strip = open?.closest("ul");
+    if (open && strip && strip.scrollWidth > strip.clientWidth) strip.scrollLeft = open.offsetLeft - strip.offsetLeft - 16;
+  });
 
   return (
     <div
-      className={`mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-5 pb-24 sm:px-6 lg:gap-7 ${
+      className={`mx-auto grid max-w-[1600px] grid-cols-[minmax(0,1fr)] gap-6 px-4 pt-4 pb-28 sm:px-6 sm:pt-6 lg:gap-7 xl:gap-10 ${
         notes ? COLUMNS[`${weeksOpen ? "open" : "closed"}-${notesOpen ? "open" : "closed"}`] : NO_NOTES[weeksOpen ? "open" : "closed"]
       }`}
     >
@@ -80,7 +87,7 @@ const Chevron = ({ direction }: { direction: "left" | "right" }) => (
 
 function Fold({ label, onClick, direction, className }: { label: string; onClick: () => void; direction: "left" | "right"; className: string }) {
   return (
-    <button type="button" onClick={onClick} className={`items-center gap-1.5 px-2 py-1 text-[12px] font-semibold text-muted hover:text-accent ${className}`}>
+    <button type="button" onClick={onClick} className={`items-center gap-1.5 rounded-md px-2 py-1 text-[13px] font-semibold text-muted hover:bg-white/60 hover:text-accent ${className}`}>
       {direction === "left" && <Chevron direction="left" />}
       {label}
       {direction === "right" && <Chevron direction="right" />}
@@ -95,7 +102,7 @@ function Rail({ label, onClick, direction }: { label: string; onClick: () => voi
       type="button"
       onClick={onClick}
       aria-label={`Show ${label.toLowerCase()}`}
-      className="card flex w-full items-center justify-center gap-2 py-3 text-[12.5px] font-semibold text-muted hover:text-accent lg:h-[220px] lg:flex-col lg:py-4"
+      className="card flex w-full items-center justify-center gap-2 py-3 text-[13px] font-semibold text-muted hover:border-[var(--line-strong)] hover:text-accent lg:h-[220px] lg:flex-col lg:py-4"
     >
       <Chevron direction={direction} />
       <span className="lg:[writing-mode:vertical-rl]">{label}</span>

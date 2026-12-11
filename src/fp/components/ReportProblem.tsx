@@ -67,7 +67,7 @@ export default function ReportProblem() {
         onSubmit={submit}
         aria-hidden={!open}
         inert={!open}
-        className={`mb-2 w-[min(340px,calc(100vw-24px))] origin-bottom-right rounded-[16px] border border-line bg-card p-4 shadow-[0_12px_36px_rgba(60,30,10,0.18)] transition-[opacity,transform] duration-200 ease-out ${
+        className={`mb-2 w-[min(340px,calc(100vw-24px))] origin-bottom-right rounded-[16px] border border-line bg-card p-4 shadow-[0_1px_2px_rgba(24,20,31,0.04),0_20px_48px_-20px_rgba(58,14,99,0.28)] transition-[opacity,transform] duration-200 ease-out ${
           open ? "pointer-events-auto translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-95 opacity-0"
         }`}
       >
@@ -92,7 +92,7 @@ export default function ReportProblem() {
         type="button"
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className={`pointer-events-auto inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-semibold shadow-[0_6px_20px_rgba(60,30,10,0.12)] transition-colors duration-300 ${
+        className={`pointer-events-auto inline-flex items-center gap-2 rounded-full border px-3.5 py-2 text-[13px] font-semibold shadow-[0_8px_24px_-8px_rgba(58,14,99,0.22)] transition-colors duration-300 ${
           sent ? "border-live bg-live text-white" : "border-line bg-card text-accent hover:border-accent"
         }`}
       >

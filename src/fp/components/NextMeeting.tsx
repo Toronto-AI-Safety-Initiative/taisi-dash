@@ -75,11 +75,11 @@ export default function NextMeeting({
   return (
     // A line of its own on phones, so the buttons after it always start on the
     // next line whatever the date's length.
-    <span className="flex items-center gap-2 text-[13px] text-text-secondary max-sm:w-full">
-      {info && <span className={`h-2 w-2 rounded-full ${info.live ? "bg-live shadow-[0_0_0_3px_rgba(46,158,91,0.18)]" : "bg-black/20"}`} aria-hidden />}
+    <span className="flex items-center gap-2 text-[14px] text-text-secondary max-sm:w-full">
+      {info && <span className={`h-2 w-2 shrink-0 rounded-full ${info.live ? "bg-live shadow-[0_0_0_3px_rgba(47,122,79,0.18)]" : "bg-[var(--lilac)]"}`} aria-hidden />}
       <span>
         {oneTime && (
-          <span className="mr-1.5 rounded-full bg-accent/10 px-2 text-[11.5px] leading-[18px] font-semibold text-accent">This week only: {oneTime}</span>
+          <span className="mr-1.5 rounded-full bg-accent/10 px-2.5 text-[12px] leading-[20px] font-semibold text-accent">This week only: {oneTime}</span>
         )}
         {info?.text}
         {info?.sub && <span className="font-semibold text-accent"> · led by {info.sub}</span>}
@@ -91,7 +91,7 @@ export default function NextMeeting({
                 href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(address)}`}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-muted underline decoration-line underline-offset-2 hover:text-accent"
+                className="text-muted underline decoration-[var(--lilac)] underline-offset-[3px] hover:text-accent hover:decoration-accent"
                 title="Open in Google Maps"
               >
                 {location || address}

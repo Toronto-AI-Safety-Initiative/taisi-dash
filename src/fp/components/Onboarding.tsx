@@ -72,10 +72,10 @@ export default function Onboarding({
   if (done === 2 && !editUntil) return null;
 
   return (
-    <section className="card mb-5 px-5 py-4">
+    <section className="card fl-raised mb-8 px-5 py-4 sm:px-6 sm:py-5">
       <button type="button" onClick={toggle} aria-expanded={open} className="flex w-full items-center justify-between gap-3 text-left">
-        <span className="text-[15px] font-semibold">Get started</span>
-        <span className="flex items-center gap-2 text-[13px] text-muted">
+        <span className="font-serif text-[22px] leading-tight text-text">Get started</span>
+        <span className="flex items-center gap-2 text-[14px] text-muted">
           {done} of 2 done
           <svg width="12" height="8" viewBox="0 0 12 8" aria-hidden className={open ? "rotate-180" : ""}>
             <path d="M1 1l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.6" />
@@ -169,7 +169,7 @@ export function Todo({
   children?: React.ReactNode;
 }) {
   const checked = done || ticked;
-  const circle = `mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${checked ? "bg-live text-white" : "border-[1.5px] border-black/20"}`;
+  const circle = `mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full ${checked ? "bg-live text-white" : "border-[1.5px] border-[var(--line-strong)] bg-white"}`;
   const tick = checked && (
     <svg width="11" height="11" viewBox="0 0 12 12" aria-hidden>
       <path d="M2 6.5l2.5 2.5L10 3.5" fill="none" stroke="currentColor" strokeWidth="2.2" />
@@ -188,8 +188,8 @@ export function Todo({
           </span>
         )}
         <div>
-          <p className={`text-[14.5px] font-semibold ${checked ? "text-muted line-through decoration-black/20" : ""}`}>{title}</p>
-          {detail && <p className="text-[13px] text-muted">{detail}</p>}
+          <p className={`text-[15px] font-semibold ${checked ? "text-muted line-through decoration-black/20" : "text-text"}`}>{title}</p>
+          {detail && <p className="text-[13.5px] text-muted">{detail}</p>}
         </div>
       </div>
       {children}

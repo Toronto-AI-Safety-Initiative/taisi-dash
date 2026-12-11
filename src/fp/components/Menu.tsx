@@ -29,7 +29,7 @@ export default function Menu({ items }: { items: MenuItem[] }) {
     };
   }, [open]);
 
-  const row = "flex w-full items-center rounded-xl px-3.5 py-2.5 text-left text-[14.5px] font-semibold hover:bg-paper";
+  const row = "flex w-full items-center rounded-lg px-3.5 py-2.5 text-left text-[14.5px] font-semibold hover:bg-accent/[0.07] hover:text-accent";
 
   return (
     <div ref={ref} className="relative">
@@ -48,7 +48,7 @@ export default function Menu({ items }: { items: MenuItem[] }) {
       {open && (
         // On phones it rises from the bottom of the screen, so it can't open
         // off the edge whichever side the button lands on.
-        <div role="menu" className="card absolute right-0 z-50 mt-2 w-[min(260px,calc(100vw-32px))] p-1.5 shadow-[0_18px_40px_rgba(60,30,10,0.16)] max-sm:fixed max-sm:inset-x-3 max-sm:top-auto max-sm:bottom-3 max-sm:mt-0 max-sm:w-auto max-sm:max-h-[70dvh] max-sm:overflow-y-auto">
+        <div role="menu" className="card absolute right-0 z-50 mt-2 w-[min(260px,calc(100vw-32px))] p-1.5 shadow-[0_1px_2px_rgba(24,20,31,0.04),0_20px_48px_-20px_rgba(58,14,99,0.28)] max-sm:fixed max-sm:inset-x-3 max-sm:top-auto max-sm:bottom-3 max-sm:mt-0 max-sm:w-auto max-sm:max-h-[70dvh] max-sm:overflow-y-auto">
           {items.map((item) =>
             item.href ? (
               item.external ? (

@@ -24,7 +24,7 @@ export default function Reload() {
       }}
       aria-label="Reload from Airtable"
       title={error || "Reload from Airtable"}
-      className={`flex h-9 w-9 items-center justify-center hover:text-accent ${error ? "text-danger" : "text-text-secondary"}`}
+      className={`flex h-10 w-10 items-center justify-center rounded-md hover:bg-white/70 hover:text-accent ${error ? "text-danger" : "text-text-secondary"}`}
     >
       <svg width="17" height="17" viewBox="0 0 20 20" aria-hidden className={busy ? "animate-spin" : ""}>
         <path d="M16 10a6 6 0 1 1-1.8-4.3M16 3.5v3.5h-3.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

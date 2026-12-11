@@ -105,9 +105,9 @@ export default function ConfirmForm({
       className={`${initial ? "" : "mt-8"} space-y-8`}
     >
       <label className="block">
-        <span className="text-[15px] font-semibold">Preferred name</span>
+        <span className="fl-question">Preferred name</span>
         <input
-          className="field mt-2 rounded-[12px] px-4 py-2.5"
+          className="field mt-2 rounded-[6px] px-4 py-2.5"
           autoComplete="given-name"
           required
           value={f.name}
@@ -115,9 +115,9 @@ export default function ConfirmForm({
         />
       </label>
       <label className="block">
-        <span className="text-[15px] font-semibold">Email</span>
+        <span className="fl-question">Email</span>
         <input
-          className="field mt-2 rounded-[12px] px-4 py-2.5"
+          className="field mt-2 rounded-[6px] px-4 py-2.5"
           type="email"
           autoComplete="email"
           required
@@ -126,9 +126,9 @@ export default function ConfirmForm({
         />
       </label>
       <label className="block">
-        <span className="text-[15px] font-semibold">Discord ID</span>
+        <span className="fl-question">Discord ID</span>
         <input
-          className="field mt-2 rounded-[12px] px-4 py-2.5"
+          className="field mt-2 rounded-[6px] px-4 py-2.5"
           required
           value={f.discord}
           onChange={(e) => set("discord", e.target.value)}
@@ -153,9 +153,7 @@ export default function ConfirmForm({
 
       {order.filter((i) => rank(i) <= 0).map(item)}
 
-      <p className="pt-2 text-[12px] font-semibold tracking-[0.1em] text-muted uppercase">
-        Optional
-      </p>
+      <h2 className="pt-4 text-[22px]">Optional</h2>
 
       <Question
         text={
@@ -187,11 +185,11 @@ export default function ConfirmForm({
       {order.filter((i) => rank(i) === 1).map(item)}
 
       <label className="block">
-        <span className="text-[15px] leading-relaxed font-medium">
+        <span className="fl-question">
           {CONFIRM.anythingElse}
         </span>
         <textarea
-          className="field mt-2.5 rounded-[12px] px-4 py-2.5"
+          className="field mt-2.5 rounded-[6px] px-4 py-2.5"
           rows={3}
           value={f.anythingElse}
           onChange={(e) => set("anythingElse", e.target.value)}
@@ -205,7 +203,7 @@ export default function ConfirmForm({
       )}
       <button
         type="submit"
-        className="btn btn-primary rounded-[12px] px-7 py-2.5"
+        className="btn btn-primary rounded-[6px] px-7 py-2.5"
         disabled={busy}
       >
         {busy ? "Sending…" : editing ? "Save changes" : "Confirm"}
@@ -223,7 +221,7 @@ function Question({
 }) {
   return (
     <div>
-      <p className="text-[15px] leading-relaxed font-medium">{text}</p>
+      <p className="fl-question">{text}</p>
       <div className="mt-2.5">{children}</div>
     </div>
   );
@@ -245,7 +243,7 @@ function Commit({
       role="checkbox"
       aria-checked={on}
       onClick={onClick}
-      className={`flex w-full items-center gap-3 rounded-[12px] px-4 py-2.5 text-left text-[15px] transition-colors ${
+      className={`flex w-full items-center gap-3 rounded-[6px] px-4 py-2.5 text-left text-[15px] transition-colors ${
         on
           ? "bg-accent text-white"
           : "bg-accent/[0.05] text-text hover:bg-accent/10"
@@ -325,7 +323,7 @@ export function Likert({
               title={numbersOnly ? undefined : words}
               onClick={() => onChange(on ? null : i + from)}
               style={tone(t(i), on)}
-              className={`h-9 rounded-[10px] text-[14px] font-semibold tabular-nums transition-[filter,box-shadow] hover:brightness-95 ${on ? "shadow-[0_3px_10px_rgba(0,0,0,0.15)]" : ""}`}
+              className={`h-10 rounded-[6px] text-[14px] font-semibold tabular-nums transition-[filter,box-shadow] hover:brightness-95 ${on ? "shadow-[0_3px_10px_rgba(0,0,0,0.15)]" : ""}`}
             >
               {i + from}
             </button>
@@ -382,7 +380,7 @@ function Options({
             aria-checked={on}
             onClick={() => onChange(on ? "" : c)}
             style={tone(n > 1 ? (i - (n - 1) / 2) / ((n - 1) / 2) : 0, on)}
-            className={`h-9 min-w-[96px] rounded-[10px] px-4 text-[14px] font-semibold transition-[filter,box-shadow] hover:brightness-95 ${on ? "shadow-[0_3px_10px_rgba(0,0,0,0.15)]" : ""}`}
+            className={`h-10 min-w-[96px] rounded-[6px] px-4 text-[14px] font-semibold transition-[filter,box-shadow] hover:brightness-95 ${on ? "shadow-[0_3px_10px_rgba(0,0,0,0.15)]" : ""}`}
           >
             {c}
           </button>

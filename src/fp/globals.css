@@ -1,4 +1,7 @@
 @import "tailwindcss";
+/* The fellow and facilitator pages in the TAISI Watercolour look, scoped to
+   pages with a .fellow-look wrapper. */
+@import "./fellow-look.css";
 
 /* Same palette as taisi.ca, set on a warm paper ground rather than white.
    Purple carries buttons and links. Amber is a highlight, and only on

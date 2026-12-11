@@ -8,9 +8,9 @@ import { send } from "@/fp/lib/client";
 export function MemoBox({ text, author }: { text: string; author: string }) {
   if (!text) return null;
   return (
-    <section className="card mb-5 border-l-[3px] border-l-accent px-5 py-4">
-      <p className="text-[12px] font-semibold tracking-[0.1em] text-muted uppercase">{author ? `From ${author.split(" ")[0]}` : "From your facilitator"}</p>
-      <p className="mt-1.5 text-[15px] leading-relaxed whitespace-pre-wrap">{text}</p>
+    <section className="card mb-8 px-5 py-4 sm:px-6">
+      <p className="fl-kicker">{author ? `From ${author.split(" ")[0]}` : "From your facilitator"}</p>
+      <p className="mt-1.5 text-[16px] leading-relaxed whitespace-pre-wrap text-text">{text}</p>
     </section>
   );
 }
@@ -49,18 +49,18 @@ export function MemoEditor({ cohortId, week, initial }: { cohortId: string; week
   }
 
   return (
-    <section className="card mb-5 px-5 py-4">
+    <section className="card mb-8 px-5 py-4 sm:px-6">
       <div className="flex items-center justify-between gap-3">
-        <label htmlFor={`memo-${week}`} className="text-[14px] font-semibold">
+        <label htmlFor={`memo-${week}`} className="fl-question text-[18px]">
           Memo to your cohort
-          <span className="ml-2 text-[12.5px] font-normal text-muted">Optional</span>
-          {!open && saved && <span className="ml-2 text-[12.5px] font-normal text-muted">· Shared</span>}
+          <span className="ml-2 font-sans text-[13px] font-normal text-muted">Optional</span>
+          {!open && saved && <span className="ml-2 font-sans text-[13px] font-normal text-muted">· Shared</span>}
         </label>
-        <button type="button" onClick={toggle} aria-expanded={open} className="text-[12.5px] font-semibold text-muted hover:text-accent">
+        <button type="button" onClick={toggle} aria-expanded={open} className="rounded-md px-2 py-1 text-[13.5px] font-semibold text-accent hover:bg-accent/10">
           {open ? "Hide" : "Show"}
         </button>
       </div>
-      <p className="mt-0.5 text-[13px] text-muted">
+      <p className="mt-1 text-[14px] text-muted">
         Optionally add a memo you&apos;d like fellows to see on their reading page for this week, as they go through the readings.
       </p>
       {open && (

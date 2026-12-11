@@ -1,6 +1,8 @@
 "use client";
 
-// A row of tap-to-choose buttons, used in place of dropdowns.
+// Tap-to-choose answers, used in place of dropdowns: outlined boxes with a
+// radio dot, the chosen one tinted lilac (fl-choice in fellow-look.css).
+// `sm` is a lighter row without dots, for a quick pick inside a form.
 export default function Chips<T extends string | number>({
   label,
   options,
@@ -20,7 +22,7 @@ export default function Chips<T extends string | number>({
   required?: boolean;
 }) {
   const buttons = (
-    <div className="flex flex-wrap gap-1.5" role="radiogroup" aria-label={label}>
+    <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={label}>
       {options.map((o) => (
         <button
           key={o}
@@ -28,9 +30,7 @@ export default function Chips<T extends string | number>({
           role="radio"
           aria-checked={value === o}
           onClick={() => onChange(o)}
-          className={`border font-semibold transition-colors ${size === "sm" ? "px-2.5 py-1 text-[12.5px]" : "px-3 py-1.5 text-[13.5px]"} ${
-            value === o ? "border-accent bg-accent text-white" : "border-line text-text-secondary hover:border-accent hover:text-accent"
-          }`}
+          className={`fl-choice ${size === "sm" ? "is-sm" : ""}`}
         >
           {format(o)}
         </button>
@@ -40,7 +40,7 @@ export default function Chips<T extends string | number>({
   if (!label) return buttons;
   return (
     <fieldset>
-      <legend className="mb-1.5 text-[13px] font-semibold">
+      <legend className="fl-question mb-2.5">
         {label}
         {required && <Star />}
       </legend>
