@@ -3,7 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
-export function SubNav({ code }: { code: string }) {
+// The fellowship's pages. "Edit cohorts" (terms edited here) is the one
+// screen for rearranging: curriculum and messages are changed through Claude.
+export function SubNav({ code, editable }: { code: string; editable: boolean }) {
   const path = usePathname();
   const base = `/${code.toLowerCase()}`;
   const items = [
@@ -13,7 +15,6 @@ export function SubNav({ code }: { code: string }) {
     { href: `${base}/readings`, label: "Curriculum" },
     { href: `${base}/feedback`, label: "Feedback" },
   ];
-  const later: string[] = [];
   return (
     <nav className="subnav" aria-label="Fellowship sections">
       {items.map((i) => (
@@ -21,9 +22,12 @@ export function SubNav({ code }: { code: string }) {
           {i.label}
         </Link>
       ))}
-      {later.map((l) => (
-        <span key={l} className="soon" title="Coming next">{l}</span>
-      ))}
+      {editable && <span className="gap" />}
+      {editable && (
+        <Link className="edit-link" href={`${base}/edit`} aria-current={path === `${base}/edit` ? "page" : undefined}>
+          Edit cohorts
+        </Link>
+      )}
     </nav>
   );
 }
