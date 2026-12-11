@@ -2,7 +2,9 @@
 
 One portal for everything TAISI runs: fellows, facilitators and admins sign in here. It replaces fellowship.taisi.ca (the F26 fellows portal, `Toronto-AI-Safety-Initiative/taisi-fellowship-portal`) and later absorbs admin.taisi.ca (team roster, exec/ops permissions, API access, the Claude MCP connector).
 
-**Status (2026-12-10):** local only, about to become `Toronto-AI-Safety-Initiative/taisi-dash` (public) on the TAISI Vercel team, project `taisi-dash`, at dash.taisi.ca.
+**Status (2026-12-10): live.** Repo `Toronto-AI-Safety-Initiative/taisi-dash` (public; push to main deploys). Vercel project `taisi-dash` on the TAISI team (`taisi`, Hobby; CLI with `--global-config %APPDATA%\vercel-taisi`), at dash.taisi.ca and fellowship.taisi.ca (which only redirects). Env: `AIRTABLE_PAT`, `SESSION_SECRET`, `ADMIN_EMAILS`, `SMTP_USER` (no-reply@taisi.ca), `SMTP_PASS` (Zoho app password "taisi-dash", production only), `EMAIL_FROM`, `ASSET_PREFIX` and `NEXT_PUBLIC_ASSET_ORIGIN` (`https://dash.taisi.ca`, production), and `CURRICULUM_ORIGIN=https://dash.taisi.ca` until taisi.ca's `/curriculums` rewrite (TAISI-website#43) is live, then remove it. The old `taisi-fellowship-portal` project has no domains left. Moving a domain between Vercel projects asks for a new `_vercel` TXT code in Cloudflare.
+
+**Git:** the repo lives in the working copy (`%LOCALAPPDATA%\taisi-portal`, which keeps `.git`); edit here, run `tools/sync.ps1`, then commit and push from there.
 
 ## Addresses
 - `/` sign-in required. Admins (`ADMIN_EMAILS`): program tiles. Fellows and facilitators: one tile per intro fellowship they took part in (`src/lib/people.ts`; declined or deferred fellows don't count, and can't sign in on that alone).
