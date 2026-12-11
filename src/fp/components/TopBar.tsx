@@ -21,6 +21,11 @@ export default function TopBar({
   return (
     <header className="z-40 border-b border-line bg-paper sm:sticky sm:top-0 sm:bg-paper/90 sm:backdrop-blur">
       <div className="mx-auto flex max-w-[1440px] flex-wrap items-center justify-between gap-x-6 gap-y-3 px-4 py-3 sm:px-6">
+        <span className="flex min-w-0 items-center gap-2">
+        {/* Back to the portal's home page, the tiles of every fellowship you're part of. */}
+        <a href="/" aria-label="Back to home" title="Back to home" className="-ml-1.5 grid h-8 w-8 shrink-0 place-items-center rounded-lg text-muted hover:bg-black/[0.04] hover:text-accent">
+          <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M13 6H1.5M6 1.5L1.5 6 6 10.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+        </a>
         <Link href="/f26" className="flex min-w-0 items-center gap-3">
           <TaisiMark detail="compact" className="h-7 w-7 shrink-0" />
           <span className="min-w-0">
@@ -32,6 +37,7 @@ export default function TopBar({
             {subtitle && <span className="block truncate text-[12.5px] text-muted">{subtitle}</span>}
           </span>
         </Link>
+        </span>
         <div className="flex flex-wrap items-center gap-1.5 sm:gap-3">{children}</div>
       </div>
     </header>

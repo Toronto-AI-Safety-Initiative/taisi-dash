@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { requireViewer, type Viewer } from "@/lib/auth";
-import { memberships } from "@/lib/people";
+import { MemberHome, greeting } from "@/components/MemberHome";
 import { intake, type IntakeTile } from "@/lib/intake";
 import { airtableUrl } from "@/lib/airtable";
 import { introBases, nextTerm, otherPrograms, parseTerm } from "@/lib/programs";
@@ -9,10 +9,6 @@ import { Shell, STATUS, dateRange, shortDate } from "@/components/Shell";
 
 export const dynamic = "force-dynamic";
 
-function greeting() {
-  const h = Number(new Intl.DateTimeFormat("en-CA", { hour: "numeric", hourCycle: "h23", timeZone: "America/Toronto" }).format(new Date()));
-  return h < 5 ? "Good evening" : h < 12 ? "Good morning" : h < 18 ? "Good afternoon" : "Good evening";
-}
 
 function FellowshipTile({ s, feature }: { s: IntroSummary; feature?: boolean }) {
   const range = dateRange(s.first, s.last);
@@ -38,61 +34,6 @@ function FellowshipTile({ s, feature }: { s: IntroSummary; feature?: boolean }) 
     <Link className={cls} href={`/${s.code.toLowerCase()}`}>{body}</Link>
   ) : (
     <a className={cls} href={airtableUrl(s.baseId)} target="_blank" rel="noreferrer">{body}</a>
-  );
-}
-
-// A fellow or facilitator: one tile per fellowship they were part of, most
-// recent first. Fellowships with portal pages open them; older ones are
-// just a record.
-async function MemberHome({ viewer }: { viewer: Viewer }) {
-  const mine = await memberships(viewer.email);
-  const intros = await introBases();
-  const summaries = await Promise.all(
-    mine.map(async (m) => {
-      const ib = intros.find((b) => b.term.code === m.code);
-      return { m, s: ib ? await introSummary(ib) : null };
-    }),
-  );
-  return (
-    <Shell viewer={viewer}>
-      <div className="wrap">
-        <section className="page-head">
-          <h1>{greeting()}</h1>
-        </section>
-        <section>
-          {summaries.length ? (
-            <div className="tiles">
-              {summaries.map(({ m, s }, i) => {
-                const range = s ? dateRange(s.first, s.last) : null;
-                const body = (
-                  <>
-                    <img className="shard" src={`/assets/shards/shard-${i === 0 ? 1 : ((m.term.year + (m.term.season === "F" ? 1 : 0)) % 7) + 2}.svg`} alt="" />
-                    <h3>{m.code} Intro Fellowship</h3>
-                    <p className="when">
-                      {s && <><span className={`state ${s.status}`}>{STATUS[s.status]}</span> · </>}
-                      {range ?? m.term.months}
-                    </p>
-                    <p>
-                      {m.role === "facilitator" ? "Facilitator" : "Fellow"}
-                      {m.cohort && <> · {m.cohort}</>}
-                      {m.status && <> · {m.status}</>}
-                    </p>
-                  </>
-                );
-                const cls = `tile${i === 0 ? " feature" : ""}`;
-                return m.hasPortal ? (
-                  <a key={m.code} className={cls} href={`/${m.code.toLowerCase()}`}>{body}</a>
-                ) : (
-                  <div key={m.code} className={`${cls} quiet`}>{body}</div>
-                );
-              })}
-            </div>
-          ) : (
-            <p className="empty">No fellowships found for {viewer.email}.</p>
-          )}
-        </section>
-      </div>
-    </Shell>
   );
 }
 
@@ -124,7 +65,7 @@ function IntakeCard({ t }: { t: IntakeTile }) {
 
 export default async function Home() {
   const viewer = await requireViewer();
-  if (viewer.role !== "admin") return <MemberHome viewer={viewer} />;
+  if (viewer.role !== "admin") return <MemberHome viewer={viewer} email={viewer.email} />;
   const [intros, others, inbox] = await Promise.all([introBases(), otherPrograms(), intake()]);
   const summaries = await Promise.all(intros.map(introSummary));
 

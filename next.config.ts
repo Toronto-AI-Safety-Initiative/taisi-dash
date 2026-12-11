@@ -21,7 +21,7 @@ const fromFellowship = [
   { source: "/feedback/final", destination: `${DASH}/f26/feedback/final` },
   { source: "/guides/:path*", destination: `${DASH}/f26/guides/:path*` },
   { source: "/admin", destination: `${DASH}/f26/manage` },
-  { source: "/", destination: `${DASH}/f26` },
+  { source: "/", destination: `${DASH}/` },
   { source: "/:path*", destination: `${DASH}/` },
 ].map((r) => ({ ...r, has: fellowship, permanent: false }));
 
