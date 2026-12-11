@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { requireViewer, type Viewer } from "@/lib/auth";
 import { memberships } from "@/lib/people";
+import { intake, type IntakeTile } from "@/lib/intake";
 import { airtableUrl } from "@/lib/airtable";
 import { introBases, nextTerm, otherPrograms, parseTerm } from "@/lib/programs";
 import { introSummary, type IntroSummary } from "@/lib/intro";
-import { Shell, STATUS, dateRange } from "@/components/Shell";
+import { Shell, STATUS, dateRange, shortDate } from "@/components/Shell";
 
 export const dynamic = "force-dynamic";
 
@@ -95,10 +96,36 @@ async function MemberHome({ viewer }: { viewer: Viewer }) {
   );
 }
 
+function IntakeCard({ t }: { t: IntakeTile }) {
+  const waiting = t.kind === "application" && t.waiting > 0;
+  return (
+    <a className="tile quiet" href={t.url} target="_blank" rel="noreferrer">
+      <h3>{t.title}</h3>
+      {t.error ? (
+        <p className="notice warn">Couldn&apos;t read this table: {t.error}</p>
+      ) : (
+        <p className="when">
+          {t.kind === "application" ? (
+            waiting ? <span className="state upcoming">{t.waiting} waiting for review</span> : "None waiting"
+          ) : (
+            <>{t.total} {t.total === 1 ? "person" : "people"}</>
+          )}
+          {t.latest && <> · latest {shortDate(t.latest)}</>}
+        </p>
+      )}
+      <div className="facts">
+        {t.kind === "application" && <span><b className="num">{t.total}</b> in all</span>}
+        <span><b className="num">{t.recent}</b> in the last 30 days</span>
+      </div>
+      <div className="foot ext">Open in Airtable</div>
+    </a>
+  );
+}
+
 export default async function Home() {
   const viewer = await requireViewer();
   if (viewer.role !== "admin") return <MemberHome viewer={viewer} />;
-  const [intros, others] = await Promise.all([introBases(), otherPrograms()]);
+  const [intros, others, inbox] = await Promise.all([introBases(), otherPrograms(), intake()]);
   const summaries = await Promise.all(intros.map(introSummary));
 
   // The fellowship to lead with: one that's running, else the next upcoming, else the latest.
@@ -136,6 +163,20 @@ export default async function Home() {
             ))}
           </div>
         </section>
+
+        {inbox.length > 0 && (
+          <section className="section">
+            <div className="section-head">
+              <h2>Applications</h2>
+              <p>{inbox.filter((t) => t.kind === "application").reduce((n, t) => n + t.waiting, 0)} waiting for review</p>
+            </div>
+            <div className="tiles">
+              {inbox.map((t) => (
+                <IntakeCard key={t.title} t={t} />
+              ))}
+            </div>
+          </section>
+        )}
 
         {others.length > 0 && (
           <section className="section">

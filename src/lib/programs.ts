@@ -72,7 +72,6 @@ export type OtherProgram = { base: string; title: string; blurb: string; wash: W
 export type Wash = "gold" | "lilac" | "rose" | "plum";
 
 export const OTHER_PROGRAMS: OtherProgram[] = [
-  { base: "S27", title: "Applications and interest", blurb: "taisi.ca forms: fellowship interest, research mentorship, membership and mentor applications.", wash: "lilac", shard: 2 },
   { base: "Summer Intensives", title: "Summer intensives", blurb: "Applications and participants for the summer intensive.", wash: "gold", shard: 3 },
   { base: "F26 Reading Group", title: "Technical reading group", blurb: "The invite-only technical reading group.", wash: "plum", shard: 4 },
   { base: "Colloquium", title: "Colloquium", blurb: "Speaker events and RSVPs.", wash: "rose", shard: 5 },
