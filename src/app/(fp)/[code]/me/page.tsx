@@ -83,7 +83,7 @@ export default async function Portal({ searchParams }: { searchParams: Promise<P
   const params = await searchParams;
   // Admins land on /admin, and can open any cohort's page from there.
   const isAdmin = viewer.account.role === "admin";
-  if (isAdmin && !params.cohort) redirect("/f26/manage");
+  if (isAdmin && !params.cohort) redirect("/f26");
   const isFellow = viewer.account.role === "fellow";
   const [content, roster, settings, inbox, visits, confirmation, announcements] = await Promise.all([
     getContent(),
@@ -386,7 +386,7 @@ export default async function Portal({ searchParams }: { searchParams: Promise<P
           </a>
         )}
         {isAdmin ? (
-          <Link href="/f26/manage" className="btn btn-secondary px-3 py-1.5 text-[13px]">
+          <Link href="/f26" className="btn btn-secondary px-3 py-1.5 text-[13px]">
             Back to admin
           </Link>
         ) : (
