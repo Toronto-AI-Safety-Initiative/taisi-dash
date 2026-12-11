@@ -1,0 +1,80 @@
+import "server-only";
+import { ids, readTable, str } from "./airtable";
+import { introBases, type Term } from "./programs";
+import { getRoster, personForEmail } from "@/fp/lib/data";
+
+// Who an email is across the intro fellowships: one entry per fellowship
+// they were a fellow or facilitator in. F26 has the full fellowship portal
+// (src/fp, ported from fellowship.taisi.ca), which matches people the way
+// that portal always did. Older bases are read by field name and only give
+// a tile.
+
+export const PORTAL_CODES = ["F26"] as const; // terms with fellow and facilitator pages
+
+export type Membership = {
+  code: string;
+  term: Term;
+  role: "fellow" | "facilitator";
+  cohort: string;
+  status: string; // "Dropped out", "Declined", ... or "" while taking part
+  hasPortal: boolean;
+};
+
+const norm = (e: string) => e.trim().toLowerCase();
+// Fellows who declined or deferred didn't take part, so that fellowship isn't theirs.
+const TOOK_PART = (status: string) => !/^(declined|deferred)/i.test(status.trim());
+const emailsIn = (v: unknown) => str(v).split(/[,\s]+/).map(norm).filter(Boolean);
+
+async function portalMembership(email: string, term: Term): Promise<Membership | null> {
+  const person = await personForEmail(email);
+  if (!person) return null;
+  const roster = await getRoster();
+  const fellow = person.role === "fellow" ? roster.fellows.find((f) => f.id === person.id) : undefined;
+  const cohorts = roster.cohorts.filter((c) => person.cohortIds.includes(c.id)).map((c) => c.label);
+  return {
+    code: term.code,
+    term,
+    role: person.role === "facilitator" ? "facilitator" : "fellow",
+    cohort: cohorts.join(", "),
+    status: fellow?.status ?? "",
+    hasPortal: true,
+  };
+}
+
+async function baseMembership(baseId: string, email: string, term: Term): Promise<Membership | null> {
+  const [facilitators, fellows, cohorts] = await Promise.all([
+    readTable(baseId, "Facilitators", ["Full Name", "Email", "Cohorts"]),
+    readTable(baseId, "Fellows", ["Name", "Email", "Status", "Cohort"]),
+    readTable(baseId, "Cohorts", ["Cohort Name", "Group name"]),
+  ]);
+  const cohortName = (rid: string) => {
+    const c = cohorts.find((x) => x.id === rid);
+    return c ? str(c.fields["Cohort Name"]).replace(/(\s*-\s*)+$/, "").trim() || str(c.fields["Group name"]) : "";
+  };
+  const fac = facilitators.find((r) => emailsIn(r.fields["Email"]).includes(email));
+  if (fac) return { code: term.code, term, role: "facilitator", cohort: ids(fac.fields["Cohorts"]).map(cohortName).filter(Boolean).join(", "), status: "", hasPortal: false };
+  const fel = fellows.find((r) => emailsIn(r.fields["Email"]).includes(email));
+  if (fel) return { code: term.code, term, role: "fellow", cohort: ids(fel.fields["Cohort"]).map(cohortName).filter(Boolean).join(", "), status: str(fel.fields["Status"]), hasPortal: false };
+  return null;
+}
+
+export async function memberships(email: string): Promise<Membership[]> {
+  const address = norm(email);
+  const bases = await introBases();
+  const found = await Promise.all(
+    bases.map(({ base, term }) =>
+      (PORTAL_CODES.includes(term.code as (typeof PORTAL_CODES)[number]) ? portalMembership(address, term) : baseMembership(base.id, address, term)).catch(
+        (e) => {
+          console.error(`memberships ${term.code}`, e);
+          return null;
+        },
+      ),
+    ),
+  );
+  return found.filter((m): m is Membership => m !== null && TOOK_PART(m.status));
+}
+
+/** Whether this email may sign in as a fellow or facilitator: only someone who took part in a fellowship. */
+export async function isMember(email: string): Promise<boolean> {
+  return (await memberships(email)).length > 0;
+}
