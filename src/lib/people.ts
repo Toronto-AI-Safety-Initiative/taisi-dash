@@ -10,6 +10,9 @@ import { getRoster, personForEmail } from "@/fp/lib/data";
 // a tile.
 
 export const PORTAL_CODES = ["F26"] as const; // terms with fellow and facilitator pages
+// Only those terms can be edited and previewed from the admin pages, through
+// the ported portal's API routes (src/app/api, F26 Intro by field ID).
+export const isEditable = (code: string) => PORTAL_CODES.includes(code.toUpperCase() as (typeof PORTAL_CODES)[number]);
 
 export type Membership = {
   code: string;

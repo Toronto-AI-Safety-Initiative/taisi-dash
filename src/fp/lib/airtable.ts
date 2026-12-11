@@ -1,4 +1,5 @@
 import "server-only";
+import { clearCache } from "@/lib/airtable";
 import { createHash } from "node:crypto";
 import { getCache, waitUntil } from "@vercel/functions";
 
@@ -149,7 +150,10 @@ export async function remove(table: string, ids: string[]) {
 }
 
 // Drops the cached reads under these tags, after a write.
+// Also drops the portal's own record cache (src/lib/airtable.ts), so the
+// admin pages at /<term>, which read by field name, show the write at once.
 export async function expire(...tags: string[]) {
+  clearCache("rec:");
   const done = shared()
     .expireTag(tags)
     .catch((err) => console.error("cache expire", err));

@@ -3,6 +3,12 @@ import { notFound } from "next/navigation";
 import { introBase } from "@/lib/programs";
 import { introOverview } from "@/lib/intro";
 import { ColumnChart, Shifts } from "@/components/Charts";
+import Link from "next/link";
+import { isEditable } from "@/lib/people";
+import { getChanges, getSignupRequests } from "@/fp/lib/data";
+import { getRequests, isOpen } from "@/fp/lib/requests";
+import { PreviewLink } from "./PreviewMenu";
+import { Messages } from "./Messages";
 
 export const dynamic = "force-dynamic";
 
@@ -17,7 +23,8 @@ export default async function Overview({ params }: { params: Promise<{ code: str
   const code = (await params).code.toUpperCase();
   const ib = await introBase(code);
   if (!ib) notFound();
-  const o = await introOverview(ib);
+  const editable = isEditable(code);
+  const [o, waiting] = await Promise.all([introOverview(ib), editable ? waitingCounts() : Promise.resolve(null)]);
 
   const done = o.status === "finished";
   const sentence =
@@ -25,8 +32,21 @@ export default async function Overview({ params }: { params: Promise<{ code: str
       ? `${o.active} fellows in ${o.cohorts} cohorts so far.`
       : `${o.active} fellows ${done ? "took" : "are taking"} part across ${o.cohorts} cohorts led by ${o.facilitators} facilitators. ${o.completed} ${done ? "came to" : "have come to"} four or more of the six sessions.`;
 
+  const base = `/${code.toLowerCase()}`;
   return (
     <>
+      {waiting && (waiting.requests > 0 || waiting.cantMake > 0 || waiting.signups > 0) && (
+        <p className="notice" style={{ marginTop: 28 }}>
+          Waiting for you:{" "}
+          {[
+            waiting.requests > 0 && <Link key="r" href={`${base}/sessions`}>{waiting.requests} {waiting.requests === 1 ? "request" : "requests"} from fellows</Link>,
+            waiting.cantMake > 0 && <Link key="c" href={`${base}/sessions`}>{waiting.cantMake} {waiting.cantMake === 1 ? "facilitator" : "facilitators"} who can&apos;t make a session</Link>,
+            waiting.signups > 0 && <Link key="s" href={`${base}/fellows`}>{waiting.signups} {waiting.signups === 1 ? "sign-up" : "sign-ups"} to match</Link>,
+          ]
+            .filter(Boolean)
+            .flatMap((x, i) => (i ? [" · ", x] : [x]))}
+        </p>
+      )}
       <section className="figures">
         <div className="figure">
           <div className="value num">{o.applicants || "–"}</div>
@@ -119,6 +139,7 @@ export default async function Overview({ params }: { params: Promise<{ code: str
                   <th className="r">Fellows</th>
                   <th className="r">Attendance</th>
                   <th className="r">Session rating</th>
+                  {editable && <th className="r"></th>}
                 </tr>
               </thead>
               <tbody>
@@ -136,6 +157,11 @@ export default async function Overview({ params }: { params: Promise<{ code: str
                     <td className="r">{c.active}{c.fellows > c.active && <span className="sub">of {c.fellows}</span>}</td>
                     <td className="r">{pct(c.rate)}</td>
                     <td className="r">{one(c.rating)}{c.responses > 0 && <span className="sub">{c.responses} forms</span>}</td>
+                    {editable && (
+                      <td className="r">
+                        <PreviewLink code={code} kind="fellow" id={c.id} title={`The portal as a fellow in ${c.name} sees it`}>Preview</PreviewLink>
+                      </td>
+                    )}
                   </tr>
                 ))}
               </tbody>
@@ -145,6 +171,17 @@ export default async function Overview({ params }: { params: Promise<{ code: str
           <p className="empty">No cohorts yet.</p>
         )}
       </section>
+      {editable && <Messages code={code} />}
     </>
   );
+}
+
+// Decisions waiting on an admin, linked from the top of the Overview.
+async function waitingCounts() {
+  const [requests, changes, signups] = await Promise.all([getRequests(), getChanges(), getSignupRequests()]);
+  return {
+    requests: requests.filter(isOpen).length,
+    cantMake: changes.filter((c) => c.kind === "Can't facilitate" && c.status === "Pending").length,
+    signups: signups.length,
+  };
 }

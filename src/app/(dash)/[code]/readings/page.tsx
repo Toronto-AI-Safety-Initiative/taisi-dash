@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Segmented } from "@/components/Filters";
 import { notFound } from "next/navigation";
+import { getContent } from "@/fp/lib/data";
+import { CurriculumView } from "./CurriculumView";
+import { isEditable } from "@/lib/people";
 import { introBase } from "@/lib/programs";
 import { loadCurriculum, TRACKS, type TrackKey } from "@/lib/curriculum";
 
@@ -28,6 +31,16 @@ export default async function Curriculum({ params, searchParams }: { params: Pro
   const ib = await introBase(code);
   if (!ib) notFound();
   const weeks = await loadCurriculum(ib.base.id);
+  // Terms run here: the draft per week with Publish (F26 by ID).
+  if (isEditable(code)) {
+    const content = await getContent();
+    const stats = Object.fromEntries(weeks.flatMap((w) => w.readings.map((r) => [r.id, { reads: r.reads, rating: r.rating, ratings: r.ratings }])));
+    return (
+      <section className="section" style={{ paddingTop: 32 }}>
+        <CurriculumView weeks={content.weeks} readings={content.readings} stats={stats} initial={[...content.weeks].reverse().find((w) => w.live)?.number ?? 0} />
+      </section>
+    );
+  }
   const href = (q: Record<string, string>) => `?${new URLSearchParams({ track, ...(byRating ? { sort: "rating" } : {}), ...q }).toString()}`;
 
   if (!weeks.length) return <p className="empty" style={{ marginTop: 32 }}>This base has no Weeks table yet.</p>;
@@ -48,9 +61,6 @@ export default async function Curriculum({ params, searchParams }: { params: Pro
           ]}
         />
       </div>
-      <p className="muted" style={{ fontSize: 14, marginBottom: 24 }}>
-        Read-only here: edit and publish weeks in <a href={`/${code.toLowerCase()}/manage?tab=content`}>the fellowship admin</a>.
-      </p>
 
       {byRating ? (
         <div className="table-wrap">
