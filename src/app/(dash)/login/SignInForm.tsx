@@ -50,7 +50,7 @@ export function SignInForm() {
     <form onSubmit={submit}>
       <div className="field">
         <label htmlFor="email">Email</label>
-        <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="admin@taisi.ca" />
+        <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
       </div>
       {error && <p className="notice warn">{error}</p>}
       <button className="btn btn-solid" disabled={state === "sending"}>{state === "sending" ? "Sending…" : "Email me a sign-in link"}</button>

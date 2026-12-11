@@ -22,7 +22,7 @@ export default async function FellowshipLayout({ params, children }: { params: P
           <p className="lead"><span className={`state ${s.status}`}>{STATUS[s.status]}</span> · {dateRange(s.first, s.last) ?? s.term.months}</p>
           <div className="actions">
             <a className="ext" href={airtableUrl(ib.base.id)} target="_blank" rel="noreferrer">Airtable base</a>
-            <a className="ext" href={`/${code.toLowerCase()}/curriculum`} target="_blank" rel="noreferrer">Public curriculum</a>
+            <a className="ext" href={`https://taisi.ca/curriculums/${code.toLowerCase()}`} target="_blank" rel="noreferrer">Public curriculum</a>
             {PORTAL_CODES.includes(code as (typeof PORTAL_CODES)[number]) && <a href={`/${code.toLowerCase()}/manage`}>Edit in the fellowship admin</a>}
           </div>
         </section>

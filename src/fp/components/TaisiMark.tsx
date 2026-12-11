@@ -1,3 +1,5 @@
+import { asset } from "@/fp/assets";
+
 /* The mark, inlined rather than loaded as a file so the single-colour variant
    can take its fill from the surrounding text colour.
 
@@ -51,13 +53,13 @@ export default function TaisiMark({
     return (
       <span className={`${className ?? ""} inline-flex items-center justify-center rounded-lg bg-[#FCF8F1] p-1`}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/taisi-mark.png" alt={title} className="h-full w-full object-contain" />
+        <img src={asset("/taisi-mark.png")} alt={title} className="h-full w-full object-contain" />
       </span>
     );
   }
   if (variant === "color") {
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src="/taisi-mark.png" alt={title} className={`${className ?? ""} object-contain`} />;
+    return <img src={asset("/taisi-mark.png")} alt={title} className={`${className ?? ""} object-contain`} />;
   }
 
   // The id comes from the props rather than a counter: a counter would hand

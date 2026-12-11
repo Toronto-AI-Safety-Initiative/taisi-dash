@@ -9,6 +9,7 @@ import CurriculumPanel from "./CurriculumPanel";
 import { forCohort, forTrack, getContent, liveContent, weekForTrack } from "@/fp/lib/data";
 import { CURRICULA } from "@/fp/lib/schema";
 import "./site-look.css";
+import { asset } from "@/fp/assets";
 
 // The public page wears the new taisi.ca look (site-look.css); the private
 // guides page keeps the portal's.
@@ -91,7 +92,7 @@ export default async function CurriculumPage({
               </div>
             )}
             {/* The intro fellowship's shard, split into a piece per week (scripts/make-week-shards.mjs), this week's painted in. */}
-            {site && <img className="cur-shard" src={w.number >= 0 && w.number <= 6 ? `/site/shard-week-${w.number}.svg` : "/site/shard-4.svg"} alt="" />}
+            {site && <img className="cur-shard" src={asset(w.number >= 0 && w.number <= 6 ? `/site/shard-week-${w.number}.svg` : "/site/shard-4.svg")} alt="" />}
             {site ? (
               <div className="cur-step-row">
                 <StepLink href={prev && weekHref(prev.number)} label={prev && `Previous week: Week ${prev.number}`} dir="prev" />
@@ -204,8 +205,8 @@ export default async function CurriculumPage({
         {site && (
           <>
             {/* Each track has its own colours: technical lilac, governance rose and gold. */}
-            <img className="cur-wash is-top" src={curriculum.slug === "governance" ? "/site/wash-portrait-rose.svg" : "/site/wash-portrait-lilac.svg"} alt="" />
-            <img className="cur-wash is-low" src={curriculum.slug === "governance" ? "/site/wash-portrait-gold.svg" : "/site/wash-portrait-lilac.svg"} alt="" />
+            <img className="cur-wash is-top" src={asset(curriculum.slug === "governance" ? "/site/wash-portrait-rose.svg" : "/site/wash-portrait-lilac.svg")} alt="" />
+            <img className="cur-wash is-low" src={asset(curriculum.slug === "governance" ? "/site/wash-portrait-gold.svg" : "/site/wash-portrait-lilac.svg")} alt="" />
           </>
         )}
         <div className="cur-toolbar flex flex-wrap items-center justify-between gap-3">

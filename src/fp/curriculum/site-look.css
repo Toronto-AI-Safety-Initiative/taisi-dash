@@ -37,7 +37,7 @@
   min-height: 100vh;
   /* clip, not hidden: no scroll box, so the sticky header and week list still stick. */
   overflow: clip;
-  background: #faf8f5 url("/site/paper.svg");
+  background: #faf8f5 url("../../../public/site/paper.svg");
   color: var(--body);
   font-family: var(--sans);
   font-weight: 400;
@@ -364,12 +364,12 @@
   position: absolute;
   inset: -2px -6px;
   z-index: -1;
-  background: url("/site/brush-lilac-stretch.svg") center / 100% 100% no-repeat;
+  background: url("../../../public/site/brush-lilac-stretch.svg") center / 100% 100% no-repeat;
   pointer-events: none;
 }
 
 .site-look.is-governance nav[aria-label="Weeks"] a[aria-current="page"]::before {
-  background-image: url("/site/brush-rose-stretch.svg");
+  background-image: url("../../../public/site/brush-rose-stretch.svg");
 }
 
 /* The sidebar from tablet and laptop widths up (the portal's own switch is at 1024px). */

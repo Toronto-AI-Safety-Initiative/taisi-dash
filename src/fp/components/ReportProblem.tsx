@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { usePathname } from "next/navigation";
 import { send } from "@/fp/lib/client";
 
 // Pinned to the corner of every page, except on phones, where it would
@@ -9,6 +10,8 @@ import { send } from "@/fp/lib/client";
 // and sends straight to a GitHub issue; the button then says "Submitted"
 // for a few seconds.
 export default function ReportProblem() {
+  // Not on the public curriculum: it is shown on taisi.ca, where /api/report is taisi.ca's.
+  const hidden = usePathname().startsWith("/curriculums/");
   const [open, setOpen] = useState(false);
   const [message, setMessage] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent">("idle");
@@ -57,6 +60,7 @@ export default function ReportProblem() {
   }
 
   const sent = state === "sent";
+  if (hidden) return null;
   return (
     <div ref={box} className="pointer-events-none fixed print:hidden right-5 bottom-5 z-50 flex flex-col items-end max-sm:hidden">
       <form
