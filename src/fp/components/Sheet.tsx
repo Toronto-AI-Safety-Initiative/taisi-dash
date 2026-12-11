@@ -93,15 +93,15 @@ export default function Sheet({
       {/* The title and close button stay put while the form scrolls. */}
       <div className="sticky top-0 z-10 flex items-start justify-between gap-4 bg-card px-6 pt-6 pb-3">
         <div>
-          <h2 className="text-xl font-semibold">{title}</h2>
+          <h2 className="text-[24px] leading-tight">{title}</h2>
           {subtitle && (
-            <p className="mt-1 text-sm text-text-secondary">{subtitle}</p>
+            <p className="mt-1.5 text-[14.5px] text-text-secondary">{subtitle}</p>
           )}
         </div>
         <button
           type="button"
           onClick={requestClose}
-          className="-mr-2 p-2 text-muted hover:text-accent"
+          className="-mr-2 rounded-md p-2 text-muted hover:bg-accent/[0.07] hover:text-accent"
           aria-label="Close"
         >
           <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden>
@@ -128,7 +128,7 @@ export default function Sheet({
         }}
       >
         <div className="px-6 py-5">
-          <p className="text-[15px] font-semibold">Close this form?</p>
+          <p className="text-[19px] text-text font-serif">Close this form?</p>
           <p className="mt-1 text-[14px] text-text-secondary">
             Your answers so far will be cleared.
           </p>

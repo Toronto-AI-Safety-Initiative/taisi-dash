@@ -63,7 +63,7 @@ export default function CohortChange({ current, options, request, capacity }: { 
       )}
 
       <fieldset>
-        <legend className="mb-2 text-[13px] font-semibold">Move to</legend>
+        <legend className="fl-question mb-2.5">Move to</legend>
         <div className="space-y-2">
           {options.map((o) => (
             <button
@@ -89,7 +89,7 @@ export default function CohortChange({ current, options, request, capacity }: { 
       </fieldset>
 
       <label className="block">
-        <span className="text-[13px] font-semibold">Reason</span>
+        <span className="fl-question">Reason</span>
         <span className="ml-1.5 text-[12.5px] text-muted">optional</span>
         <textarea className="field mt-1.5" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
       </label>

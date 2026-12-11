@@ -37,10 +37,10 @@ export default function FacilitatorGuide({
   }
 
   return (
-    <section className="card px-6 py-5">
+    <section className="card px-5 py-5 sm:px-7 sm:py-6">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-        <span>{mine.trim() && !editing && <span className="rounded-full bg-amber-mist px-2 py-0.5 text-[11px] font-semibold text-plum-deep">Your version</span>}</span>
-        <div className="flex items-center gap-3 text-[13px] font-semibold">
+        <span>{mine.trim() && !editing && <span className="rounded-full bg-accent/10 px-2.5 text-[12px] leading-[22px] font-semibold tracking-[0.02em] text-accent">Your version</span>}</span>
+        <div className="flex items-center gap-3 text-[13.5px] font-semibold">
           {editable && !editing && (
             <>
               <button

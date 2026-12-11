@@ -16,12 +16,13 @@ type Member = { id: string; name: string; status: AttendanceStatus | ""; away?: 
 // `planned` is a visitor the host hasn't marked present yet.
 type Other = { id: string; name: string; home: string; planned?: boolean };
 
-// The Airtable choices, with shorter labels for the buttons.
+// The Airtable choices, with shorter labels for the buttons. A chosen one is
+// tinted in its own colour: green, amber, grey, red.
 const OPTIONS: { value: AttendanceStatus; label: string; on: string }[] = [
-  { value: "Fully present", label: "Present", on: "border-accent bg-accent text-white" },
-  { value: "Left early", label: "Left early", on: "border-amber-deep bg-amber-mist text-plum-deep" },
-  { value: "Absent with warning", label: "Absent, told us", on: "border-text-secondary bg-black/[0.07] text-text" },
-  { value: "Absent without warning", label: "Absent, no word", on: "border-danger bg-danger text-white" },
+  { value: "Fully present", label: "Present", on: "border-[#a9d3bb] bg-[var(--good-wash)] text-[var(--good)]" },
+  { value: "Left early", label: "Left early", on: "border-[#f2daae] bg-[var(--warn-wash)] text-[var(--warn)]" },
+  { value: "Absent with warning", label: "Absent, told us", on: "border-[var(--line-strong)] bg-[#efebf0] text-text" },
+  { value: "Absent without warning", label: "Absent, no word", on: "border-[#e6b9bf] bg-[#f8e6e8] text-[#9a3a46]" },
 ];
 
 // Each tap saves straight to the fellow's "Week N attendance" column.
@@ -134,7 +135,7 @@ export default function Attendance({
                     type="button"
                     aria-pressed={on}
                     onClick={() => mark(m.id, o.value)}
-                    className={`border px-2.5 py-1.5 text-[13px] font-semibold transition-colors ${on ? o.on : "border-line text-text-secondary hover:border-accent hover:text-accent"}`}
+                    className={`min-h-9 border px-3 py-1.5 text-[13.5px] font-semibold transition-colors ${on ? o.on : "border-line bg-white text-text-secondary hover:border-[var(--line-strong)] hover:text-text"}`}
                   >
                     {o.label}
                   </button>
@@ -147,7 +148,7 @@ export default function Attendance({
       </ul>
 
       <div className="mt-8">
-        <h3 className="text-[15px] font-semibold">Visiting this week</h3>
+        <h3 className="text-[19px]">Visiting this week</h3>
         <p className="mt-1 text-[14px] text-text-secondary">
           Fellows from another cohort at your session this week. Once marked present, their own record shows they attended a different cohort.
         </p>
@@ -165,7 +166,7 @@ export default function Attendance({
                     aria-pressed={!g.planned}
                     disabled={busy === g.id}
                     onClick={() => toggleCame(g)}
-                    className={`border px-2.5 py-1.5 text-[13px] font-semibold transition-colors ${!g.planned ? "border-accent bg-accent text-white" : "border-line text-text-secondary hover:border-accent hover:text-accent"}`}
+                    className={`min-h-9 border px-3 py-1.5 text-[13.5px] font-semibold transition-colors ${!g.planned ? "border-[#a9d3bb] bg-[var(--good-wash)] text-[var(--good)]" : "border-line bg-white text-text-secondary hover:border-[var(--line-strong)] hover:text-text"}`}
                   >
                     Present
                   </button>

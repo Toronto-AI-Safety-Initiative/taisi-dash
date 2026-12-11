@@ -97,7 +97,7 @@ export default function PanelGrid({ panels, children }: { panels: Panel[]; child
         }}
       >
         {panels.length > 1 && (
-          <div className="mb-2 flex items-center gap-2 px-1">
+          <div className="mb-3 flex items-center gap-2.5 px-1">
             <span
               draggable
               onDragStart={(e) => {
@@ -115,7 +115,7 @@ export default function PanelGrid({ panels, children }: { panels: Panel[]; child
             >
               ⠿
             </span>
-            <span className="text-[12px] font-semibold tracking-[0.1em] text-muted uppercase">{p.label}</span>
+            <h2 className="text-[19px] leading-tight">{p.label}</h2>
             <PinLink href={p.pinHref} pinned={p.pinned} />
           </div>
         )}

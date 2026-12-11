@@ -1,0 +1,571 @@
+/* The fellow and facilitator pages (/f26 for fellows and facilitators, the
+   handbook, the confirmation form, the end of fellowship feedback) in the TAISI
+   Watercolour look: warm paper, Source Serif 4 at 400 for headings, Hanken
+   Grotesk for everything else, never bold, purple for actions, watercolour as
+   atmosphere only. Brand: Toronto-AI-Safety-Initiative/taisi-claude
+   (skills/taisi-brand), the same system as the portal's own pages.
+
+   A page opts in with a .fellow-look wrapper. The scope is html:has(.fellow-look)
+   rather than the wrapper itself, so dialogs (rendered at the end of <body>)
+   get it too, while /f26/manage, which shares this root layout, keeps its old
+   look. The Tailwind theme is remapped here, so the components' utilities
+   (text-accent, bg-card, border-line...) pick up the brand colours. */
+
+@font-face { font-family: "Hanken Grotesk"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("/assets/fonts/hanken-grotesk-latin.woff2") format("woff2"); }
+@font-face { font-family: "Source Serif 4"; font-style: normal; font-weight: 400; font-display: swap; src: url("/assets/fonts/source-serif-4-latin.woff2") format("woff2"); }
+
+html:has(.fellow-look) {
+  --purple: #501684;
+  --purple-deep: #3a0e63;
+  --lilac: #c4a3e8;
+  --lilac-wash: #f2ecf8;
+  --ink: #18141f;
+  --body: #3b3546;
+  --muted-ink: #625b6c;
+  --line-soft: #e7e2e9;
+  --line-strong: #d3ccd9;
+  --bg: #faf8f5;
+  --good: #2f7a4f;
+  --good-wash: #e7f3ec;
+  --warn: #8a5a00;
+  --warn-wash: #fff1d6;
+  --serif: "Source Serif 4", Georgia, "Times New Roman", serif;
+  --sans: "Hanken Grotesk", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --ease: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* The Tailwind theme, remapped. */
+  --color-accent: var(--purple);
+  --color-accent-hover: var(--purple-deep);
+  --color-plum: var(--purple);
+  --color-plum-deep: var(--purple);
+  --color-plum-light: var(--purple);
+  --color-amber-mist: var(--lilac-wash);
+  --color-cream: var(--lilac-wash);
+  --color-paper: var(--bg);
+  --color-card: #ffffff;
+  --color-text: var(--ink);
+  --color-text-secondary: var(--body);
+  --color-muted: var(--muted-ink);
+  --color-line: var(--line-soft);
+  --color-live: var(--good);
+  /* Reading ratings: lilac stars, so gold stays a single touch (the shard). */
+  --star-fill: var(--lilac);
+  --star-line: var(--purple);
+  --star-empty: var(--line-strong);
+  --font-sans: var(--sans);
+  --font-serif: var(--serif);
+  /* No bold: what was semibold or bold is 500. */
+  --font-weight-semibold: 500;
+  --font-weight-bold: 500;
+
+  & body {
+    background: var(--bg) url("/assets/paper.svg");
+    color: var(--body);
+    font-family: var(--sans);
+    text-rendering: optimizeLegibility;
+  }
+  & h1,
+  & h2,
+  & h3,
+  & h4 {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-optical-sizing: auto;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-wrap: balance;
+  }
+  & strong,
+  & b {
+    font-weight: 500;
+  }
+  & :focus-visible {
+    outline: 2px solid var(--purple);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  /* ---------- Buttons: the site's solid and outlined buttons ---------- */
+  /* Unlayered, so every button has one size whatever its utilities say. */
+  & .btn {
+    min-height: 38px;
+    padding: 0 16px;
+    border-radius: 6px;
+    font: 500 14px/1.2 var(--sans);
+    letter-spacing: 0.01em;
+  }
+  & .btn-primary {
+    background: var(--purple);
+    border-color: var(--purple);
+    color: #fff;
+  }
+  & .btn-primary:hover:not(:disabled) {
+    background: var(--purple-deep);
+    border-color: var(--purple-deep);
+    box-shadow: none;
+  }
+  & .btn-secondary {
+    background: rgba(255, 255, 255, 0.7);
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  & .btn-secondary:hover:not(:disabled) {
+    background: #fff;
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  & .btn-danger {
+    background: rgba(255, 255, 255, 0.7);
+  }
+  @media (max-width: 639px) {
+    & .btn {
+      min-height: 42px;
+    }
+  }
+
+  /* ---------- Fields ---------- */
+  & .field {
+    border-color: var(--line-strong);
+    border-radius: 6px;
+    background: #fff;
+    color: var(--ink);
+  }
+  & .field:focus {
+    border-color: var(--purple);
+    box-shadow: 0 0 0 1px var(--purple);
+  }
+  & .field::placeholder {
+    color: var(--muted-ink);
+    opacity: 0.75;
+  }
+
+  /* ---------- Markdown from Airtable ---------- */
+  & .prose {
+    font-size: 16.5px;
+    line-height: 1.65;
+    color: var(--body);
+  }
+  & .prose h1,
+  & .prose h2,
+  & .prose h3 {
+    margin-top: 1.5em;
+    line-height: 1.25;
+  }
+  & .prose h1 {
+    font-size: 1.6rem;
+  }
+  & .prose h2 {
+    font-size: 1.4rem;
+  }
+  & .prose h3 {
+    font-size: 1.2rem;
+  }
+  & .prose > :first-child {
+    margin-top: 0;
+  }
+  & .prose ul {
+    list-style: disc;
+  }
+  & .prose ul li::marker {
+    color: var(--lilac);
+  }
+  & .prose a {
+    color: var(--ink);
+    text-decoration-color: var(--lilac);
+    text-decoration-thickness: 1px;
+  }
+  & .prose a:hover {
+    color: var(--purple);
+    text-decoration-color: var(--purple);
+  }
+  & .prose strong {
+    font-weight: 500;
+    color: var(--ink);
+  }
+  & .prose blockquote {
+    border-left: 2px solid var(--lilac);
+    border-radius: 0 6px 6px 0;
+    background: var(--lilac-wash);
+    color: var(--body);
+  }
+  & .prose-sm {
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* ---------- Dialogs ---------- */
+  & dialog.sheet {
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 1px 2px rgba(24, 20, 31, 0.04), 0 24px 64px -20px rgba(58, 14, 99, 0.32);
+  }
+  & dialog.sheet.sheet-panel {
+    border: 1px solid var(--line-soft);
+    box-shadow: 0 1px 2px rgba(24, 20, 31, 0.04), 0 24px 60px -24px rgba(58, 14, 99, 0.3);
+  }
+  & dialog.sheet::backdrop {
+    background: rgba(24, 20, 31, 0.42);
+  }
+  & dialog.sheet > div:first-child {
+    background: #fff;
+  }
+
+  /* ---------- Readings (the same look as the public curriculum) ---------- */
+  & .reading-section {
+    align-items: baseline;
+    gap: 10px;
+    margin-bottom: 14px;
+    font: 400 21px/1.25 var(--serif);
+    letter-spacing: -0.01em;
+    text-transform: none;
+    color: var(--ink);
+  }
+  & .reading-section .reading-tag {
+    align-self: center;
+  }
+  & .reading-section-time {
+    font: 400 13.5px/1 var(--sans);
+    letter-spacing: 0;
+    color: var(--muted-ink);
+  }
+  & .reading-heading {
+    font-size: 13.5px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    color: var(--purple);
+  }
+  & .reading-tag {
+    padding: 0 9px;
+    border-radius: 999px;
+    background: var(--lilac-wash);
+    font: 500 12px/20px var(--sans);
+    letter-spacing: 0.02em;
+    color: var(--purple);
+  }
+  /* Readings are slim rows, not big boxes (Yosya, 2026-12-10): a sans title
+     at 500 on one line where it fits, compact padding. */
+  & .reading-title {
+    font: 500 15px/1.4 var(--sans);
+    letter-spacing: 0;
+    color: var(--ink);
+  }
+  & li.card:has(.reading-title),
+  & li > .card:has(.reading-title) {
+    padding: 9px 14px;
+    border-radius: 10px;
+    box-shadow: none;
+  }
+  & li.card:has(.reading-title):hover,
+  & li > .card:has(.reading-title):hover {
+    border-color: var(--line-strong);
+  }
+  & a.reading-title:hover {
+    color: var(--purple);
+  }
+  & .reading-time {
+    padding: 4px 9px;
+    border: 1px solid var(--line-soft);
+    background: transparent;
+    font: 500 12.5px/1 var(--sans);
+    color: var(--muted-ink);
+  }
+  & .reading-toggle {
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--purple);
+  }
+  & .reading-toggle:hover {
+    color: var(--purple-deep);
+  }
+
+  /* ---------- Weeks down the side (across the top on phones) ---------- */
+  & nav[aria-label="Weeks"] ul {
+    padding-top: 4px;
+    padding-bottom: 6px;
+    scrollbar-width: none;
+  }
+  & nav[aria-label="Weeks"] ul::-webkit-scrollbar {
+    display: none;
+  }
+  & nav[aria-label="Weeks"] a,
+  & nav[aria-label="Weeks"] [aria-disabled] {
+    border-radius: 10px;
+    padding: 9px 12px;
+  }
+  & nav[aria-label="Weeks"] a > span:first-child,
+  & nav[aria-label="Weeks"] [aria-disabled] > span:first-child {
+    font: 500 14px/1.3 var(--sans);
+  }
+  & nav[aria-label="Weeks"] a > span + span,
+  & nav[aria-label="Weeks"] [aria-disabled] > span + span {
+    margin-top: 2px;
+    font-size: 13px;
+  }
+  & nav[aria-label="Weeks"] a {
+    color: var(--body);
+  }
+  & nav[aria-label="Weeks"] a:hover {
+    background: rgba(255, 255, 255, 0.6);
+    color: var(--purple);
+  }
+  /* The open week sits on a lilac brush stroke instead of a box. */
+  & nav[aria-label="Weeks"] a[aria-current="page"] {
+    position: relative;
+    isolation: isolate;
+    background: none;
+    box-shadow: none;
+    --tw-ring-shadow: 0 0 #0000;
+    color: var(--ink);
+  }
+  & nav[aria-label="Weeks"] a[aria-current="page"]::before {
+    content: "";
+    position: absolute;
+    /* The stroke fills the middle of its box: taller than the link, so it sits behind both lines. */
+    inset: -14px -8px;
+    z-index: -1;
+    background: url("/site/brush-lilac-stretch.svg") center / 100% 100% no-repeat;
+    pointer-events: none;
+  }
+  & nav[aria-label="Weeks"] a[aria-current="page"] > span + span {
+    color: var(--body);
+  }
+}
+
+/* In the base and components layers, so a component's own utilities can still
+   adjust them. */
+@layer base {
+  html:has(.fellow-look) button {
+    border-radius: 6px;
+  }
+}
+@layer components {
+  html:has(.fellow-look) .card {
+    background: #fff;
+    border-color: var(--line-soft);
+    border-radius: 14px;
+    box-shadow: 0 1px 2px rgba(24, 20, 31, 0.03);
+  }
+  html:has(.fellow-look) .link {
+    color: var(--purple);
+    text-decoration-color: var(--lilac);
+  }
+}
+
+/* ---------- The page: paper, washes and the week's shard ---------- */
+.fellow-look {
+  position: relative;
+  isolation: isolate;
+  min-height: 100vh;
+  /* clip, not hidden: no scroll box, so the sticky top bar and columns still stick. */
+  overflow-x: clip;
+}
+.fl-wash {
+  position: absolute;
+  z-index: -1;
+  max-width: none;
+  height: auto;
+  aspect-ratio: 1;
+  pointer-events: none;
+}
+.fl-wash.is-top {
+  left: -10%;
+  top: -220px;
+  width: min(760px, 120vw);
+  opacity: 0.5;
+}
+.fl-wash.is-low {
+  right: -16%;
+  bottom: -120px;
+  width: min(680px, 110vw);
+  opacity: 0.45;
+  transform: rotate(150deg);
+}
+.fl-shard {
+  float: right;
+  width: 120px;
+  height: 120px;
+  margin: -14px -8px 8px 20px;
+  pointer-events: none;
+}
+@media (max-width: 639px) {
+  .fl-wash.is-top {
+    left: -45%;
+    top: -120px;
+  }
+  .fl-shard {
+    width: 84px;
+    height: 84px;
+    margin: -6px -4px 6px 14px;
+  }
+}
+
+/* The top bar: the site's sticky, softly blurred bar, with no line under it. */
+/* On phones it scrolls away with the page, so it has no ground of its own and
+   the wash runs up to the top edge. Sticky on wider screens: a light, blurred
+   paper, so the wash shows through softly instead of stopping at a line. */
+@media (min-width: 640px) {
+  .fl-top {
+    background: rgba(250, 248, 245, 0.78);
+    backdrop-filter: saturate(1.3) blur(14px);
+    -webkit-backdrop-filter: saturate(1.3) blur(14px);
+  }
+}
+.fl-brand {
+  font: 400 19px/1.15 var(--serif);
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+
+/* A choice among a few answers (forms): a row of outlined boxes; the chosen
+   one is tinted lilac. */
+.fl-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 8px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 6px;
+  background: #fff;
+  font: 500 14px/1.25 var(--sans);
+  color: var(--body);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.15s, background-color 0.15s, color 0.15s;
+}
+.fl-choice:hover {
+  border-color: var(--line-strong);
+  color: var(--ink);
+}
+.fl-choice[aria-checked="true"],
+.fl-choice[aria-pressed="true"] {
+  border-color: var(--lilac);
+  background: var(--lilac-wash);
+  color: var(--ink);
+}
+.fl-choice::before {
+  content: "";
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border: 1.5px solid var(--line-strong);
+  border-radius: 50%;
+  background: #fff;
+}
+.fl-choice[aria-checked="true"]::before,
+.fl-choice[aria-pressed="true"]::before {
+  border: 4px solid var(--purple);
+}
+.fl-choice.is-sm {
+  min-height: 34px;
+  padding: 5px 11px;
+  font-size: 13px;
+}
+.fl-choice.is-sm::before {
+  display: none;
+}
+/* Without the dot, the chosen one also turns purple, so it reads at a glance. */
+.fl-choice.is-sm[aria-checked="true"],
+.fl-choice.is-sm[aria-pressed="true"] {
+  border-color: var(--purple);
+  color: var(--purple);
+}
+@media (max-width: 639px) {
+  .fl-choice {
+    min-height: 44px;
+  }
+}
+
+/* A form question, in the serif. */
+.fl-question {
+  font: 400 17px/1.35 var(--serif);
+  letter-spacing: -0.005em;
+  color: var(--ink);
+}
+
+/* Tabs: the site's segmented control, the open one in ink. */
+.fl-tabs {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line-soft);
+  border-radius: 9px;
+  background: rgba(255, 255, 255, 0.7);
+}
+.fl-tab {
+  display: flex;
+  align-items: center;
+  border-radius: 6px;
+  color: var(--muted-ink);
+  transition: background-color 0.15s, color 0.15s;
+}
+.fl-tab:hover {
+  color: var(--ink);
+}
+.fl-tab.is-open {
+  background: var(--ink);
+  color: #fff;
+}
+.fl-tab.is-beside {
+  background: var(--lilac-wash);
+  color: var(--purple);
+}
+
+/* Status of a request: waiting, approved, declined. */
+.fl-status {
+  display: inline-flex;
+  align-items: center;
+  height: 22px;
+  padding: 0 9px;
+  border-radius: 999px;
+  background: var(--lilac-wash);
+  font: 500 12px/1 var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--purple);
+  white-space: nowrap;
+}
+.fl-status.is-good {
+  background: var(--good-wash);
+  color: var(--good);
+}
+.fl-status.is-bad {
+  background: #f8e6e8;
+  color: #9a3a46;
+}
+
+/* A note above a week's page. */
+.fl-callout {
+  margin-bottom: 20px;
+  padding: 14px 18px;
+  border: 1px solid #e3d6f1;
+  border-radius: 12px;
+  background: rgba(242, 236, 248, 0.75);
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--body);
+}
+.fl-callout strong,
+.fl-callout .font-semibold {
+  color: var(--ink);
+}
+
+/* A raised card, for the one thing to do (soft purple shadow). */
+.fl-raised {
+  box-shadow: 0 1px 2px rgba(24, 20, 31, 0.03), 0 18px 48px -24px rgba(80, 22, 132, 0.2) !important;
+}
+
+/* A small purple line above a title ("Week 3"), never in capitals. */
+.fl-kicker {
+  font: 500 13.5px/1.3 var(--sans);
+  letter-spacing: 0.02em;
+  color: var(--purple);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .fellow-look *,
+  .fellow-look *::before,
+  .fellow-look *::after {
+    transition: none !important;
+  }
+}

@@ -90,7 +90,7 @@ export default function SessionSwitch({ weeks, requests, capacity }: { weeks: Sw
       {w && (
         <>
           <fieldset>
-            <legend className="mb-1 text-[13px] font-semibold">Switch to another cohort that week</legend>
+            <legend className="fl-question mb-2">Switch to another cohort that week</legend>
             <p className="mb-2 text-[12.5px] text-muted">
               Your session: {w.own.line}. <Fill count={w.own} capacity={capacity} />
             </p>
@@ -119,7 +119,7 @@ export default function SessionSwitch({ weeks, requests, capacity }: { weeks: Sw
           </fieldset>
 
           <label className="block">
-            <span className="text-[13px] font-semibold">Reason</span>
+            <span className="fl-question">Reason</span>
             <span className="ml-1.5 text-[12.5px] text-muted">optional</span>
             <textarea className="field mt-1.5" rows={2} value={reason} onChange={(e) => setReason(e.target.value)} />
           </label>

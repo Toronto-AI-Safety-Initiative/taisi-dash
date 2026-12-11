@@ -213,9 +213,9 @@ export default function FacilitatorFeedback({ rows }: { rows: SessionFeedbackRow
           const lines = shownQuestions.map(([q, label]) => [label, answer(r, q)] as const).filter(([, a]) => a);
           return (
             <li key={r.id} className="card px-5 py-4">
-              <p className="text-[12px] font-semibold tracking-[0.1em] text-muted uppercase">
+              <p className="fl-kicker">
                 {r.week !== null ? `Week ${r.week}` : "No week"}
-                {r.name && <span className="normal-case tracking-normal"> · {r.name}</span>}
+                {r.name && <span className="text-text"> · {r.name}</span>}
               </p>
               {lines.length === 0 && <p className="mt-2 text-[14px] text-muted">No answers to these questions.</p>}
               {lines.map(([label, a]) => (

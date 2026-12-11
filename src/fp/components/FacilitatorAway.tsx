@@ -73,13 +73,13 @@ export default function FacilitatorAway({ cohorts, facilitators, requests }: { c
       {week !== "" && (
         <>
           <label className="block">
-            <span className="text-[13px] font-semibold">Note</span>
+            <span className="fl-question">Note</span>
             <span className="ml-1.5 text-[12.5px] text-muted">optional</span>
             <textarea className="field mt-1.5" rows={2} value={note} onChange={(e) => setNote(e.target.value)} />
           </label>
           <div>
-            <p className="mb-1.5 text-[13px] font-semibold">
-              Someone who could fill in?<span className="ml-1.5 font-normal text-muted">optional</span>
+            <p className="fl-question mb-2.5">
+              Someone who could fill in?<span className="ml-1.5 font-sans text-[13.5px] text-muted">optional</span>
             </p>
             <Chips size="sm" options={facilitators.map((f) => f.id)} value={sub.subId} onChange={(id) => setSub({ subId: id, subName: "" })} format={(id) => facilitators.find((f) => f.id === id)?.name ?? ""} />
             <input
