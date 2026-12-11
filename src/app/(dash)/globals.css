@@ -88,6 +88,8 @@ button { font: inherit; }
 }
 .page-head.gold::before { background-image: url("/assets/wash-portrait-gold.svg"); opacity: .3; }
 .eyebrow { font-size: 13.5px; font-weight: 500; letter-spacing: .02em; color: var(--muted); margin-bottom: 10px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.page-head .back { position: relative; display: inline-flex; align-items: center; gap: 8px; margin-bottom: 14px; font-size: 14.5px; font-weight: 500; color: var(--muted); }
+.page-head .back:hover { color: var(--purple); }
 .page-head h1 { font-size: clamp(34px, 4.4vw, 50px); line-height: 1.08; }
 .page-head .lead { margin-top: 12px; font-size: 18px; color: var(--body); max-width: 40em; }
 .page-head .actions { margin-top: 20px; display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; font-size: 14.5px; font-weight: 500; }

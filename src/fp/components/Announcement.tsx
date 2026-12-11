@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 // The announcement banner, floating at the bottom left of every portal page
-// in purple with amber. Closing it hides that announcement on this device; a new one
+// as a raised white card. Closing it hides that announcement on this device; a new one
 // shows again.
 export default function Announcement({ text, url }: { text: string; url: string }) {
   const [hidden, setHidden] = useState(true);
@@ -26,26 +26,25 @@ export default function Announcement({ text, url }: { text: string; url: string 
   return (
     <div
       role="status"
-      className="flex items-start gap-3 rounded-2xl border-2 border-amber bg-accent px-4 py-3 text-white shadow-[0_14px_36px_rgba(40,10,70,0.35)]"
+      className="flex items-start gap-3 rounded-[14px] border border-line bg-white px-5 py-4 shadow-[0_1px_2px_rgba(24,20,31,0.04),0_24px_56px_-20px_rgba(58,14,99,0.35)]"
     >
-      <span aria-hidden className="mt-0.5 text-[18px] leading-none">📣</span>
-      <div className="min-w-0 flex-1 text-[14px] leading-snug">
+      <div className="min-w-0 flex-1 text-[14.5px] leading-snug">
         {/* The first line is the headline; any further lines are the details. */}
-        <p className="font-semibold text-amber">
+        <p className="text-[18px] leading-snug text-text font-serif">
           <Bold text={text.split("\n")[0]} />
         </p>
         {text.includes("\n") && (
-          <p className="mt-1 whitespace-pre-wrap text-white/90">
+          <p className="mt-1.5 whitespace-pre-wrap text-text-secondary">
             <Bold text={text.slice(text.indexOf("\n") + 1)} />
           </p>
         )}
         {url && (
-          <a href={url} target="_blank" rel="noopener noreferrer" className="mt-2.5 inline-block rounded-lg bg-amber px-3 py-1.5 text-[13px] font-semibold text-plum-deep hover:opacity-90">
+          <a href={url} target="_blank" rel="noopener noreferrer" className="btn btn-primary mt-3">
             Register on Luma →
           </a>
         )}
       </div>
-      <button type="button" onClick={close} aria-label="Close" className="-mt-1 -mr-1 rounded-md px-1.5 text-[18px] leading-none text-white/70 hover:text-white">
+      <button type="button" onClick={close} aria-label="Close" className="-mt-1 -mr-2 rounded-md px-2 py-1 text-[20px] leading-none text-muted hover:text-accent">
         ×
       </button>
     </div>
@@ -58,7 +57,7 @@ function Bold({ text }: { text: string }) {
     <>
       {text.split(/(\*\*[^*]+\*\*)/).map((part, i) =>
         part.startsWith("**") && part.endsWith("**") ? (
-          <strong key={i} className="font-semibold text-white">
+          <strong key={i} className="font-semibold text-text">
             {part.slice(2, -2)}
           </strong>
         ) : (

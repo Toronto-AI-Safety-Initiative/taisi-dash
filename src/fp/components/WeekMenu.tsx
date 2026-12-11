@@ -20,7 +20,7 @@ export default function WeekMenu({ weeks, selected, current, resetScroll = false
               <span className="flex items-center gap-2 text-[14px] font-semibold">
                 Week {w.number}
                 {w.number === current && (
-                  <span className="rounded-full bg-amber-mist px-1.5 py-px text-[10.5px] font-semibold text-plum-deep">now</span>
+                  <span className="rounded-full bg-accent/10 px-2 text-[11.5px] leading-[18px] font-semibold tracking-[0.02em] text-accent">now</span>
                 )}
               </span>
               {w.empty ? (
@@ -51,7 +51,7 @@ export default function WeekMenu({ weeks, selected, current, resetScroll = false
                   href={w.href}
                   scroll={resetScroll}
                   aria-current={isSelected ? "page" : undefined}
-                  className={`${base} ${isSelected ? "bg-card text-accent shadow-[0_1px_0_rgba(90,60,30,0.08)] ring-1 ring-line" : "text-text-secondary hover:bg-card/60 hover:text-accent"}`}
+                  className={`${base} ${isSelected ? "text-text" : "text-text-secondary hover:text-accent"}`}
                 >
                   {body}
                 </Link>

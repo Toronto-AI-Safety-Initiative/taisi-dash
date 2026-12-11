@@ -35,6 +35,10 @@ export default async function FellowshipLayout({ params, children }: { params: P
     <Shell viewer={viewer}>
       <div className="wrap">
         <section className="page-head gold">
+          <a className="back" href="/">
+            <svg width="14" height="12" viewBox="0 0 14 12" aria-hidden="true"><path d="M13 6H1.5M6 1.5L1.5 6 6 10.5" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" /></svg>
+            All programs
+          </a>
           <h1>{code} Intro Fellowship</h1>
           <p className="lead"><span className={`state ${s.status}`}>{STATUS[s.status]}</span> · {dateRange(s.first, s.last) ?? s.term.months}</p>
           <div className="actions">

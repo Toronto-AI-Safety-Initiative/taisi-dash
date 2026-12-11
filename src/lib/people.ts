@@ -21,6 +21,8 @@ export type Membership = {
   cohort: string;
   status: string; // "Dropped out", "Declined", ... or "" while taking part
   hasPortal: boolean;
+  personId: string; // their Fellows or Facilitators record
+  cohortId: string; // their (first) cohort, for the fellow preview
 };
 
 const norm = (e: string) => e.trim().toLowerCase();
@@ -41,6 +43,8 @@ async function portalMembership(email: string, term: Term): Promise<Membership |
     cohort: cohorts.join(", "),
     status: fellow?.status ?? "",
     hasPortal: true,
+    personId: person.id,
+    cohortId: person.cohortIds[0] ?? "",
   };
 }
 
@@ -55,9 +59,9 @@ async function baseMembership(baseId: string, email: string, term: Term): Promis
     return c ? str(c.fields["Cohort Name"]).replace(/(\s*-\s*)+$/, "").trim() || str(c.fields["Group name"]) : "";
   };
   const fac = facilitators.find((r) => emailsIn(r.fields["Email"]).includes(email));
-  if (fac) return { code: term.code, term, role: "facilitator", cohort: ids(fac.fields["Cohorts"]).map(cohortName).filter(Boolean).join(", "), status: "", hasPortal: false };
+  if (fac) return { code: term.code, term, role: "facilitator", cohort: ids(fac.fields["Cohorts"]).map(cohortName).filter(Boolean).join(", "), status: "", hasPortal: false, personId: fac.id, cohortId: ids(fac.fields["Cohorts"])[0] ?? "" };
   const fel = fellows.find((r) => emailsIn(r.fields["Email"]).includes(email));
-  if (fel) return { code: term.code, term, role: "fellow", cohort: ids(fel.fields["Cohort"]).map(cohortName).filter(Boolean).join(", "), status: str(fel.fields["Status"]), hasPortal: false };
+  if (fel) return { code: term.code, term, role: "fellow", cohort: ids(fel.fields["Cohort"]).map(cohortName).filter(Boolean).join(", "), status: str(fel.fields["Status"]), hasPortal: false, personId: fel.id, cohortId: ids(fel.fields["Cohort"])[0] ?? "" };
   return null;
 }
 
@@ -80,4 +84,35 @@ export async function memberships(email: string): Promise<Membership[]> {
 /** Whether this email may sign in as a fellow or facilitator: only someone who took part in a fellowship. */
 export async function isMember(email: string): Promise<boolean> {
   return (await memberships(email)).length > 0;
+}
+
+// ---------- directory (admin previews) ----------
+
+export type DirectoryEntry = { key: string; name: string; email: string; roles: string[] };
+
+/** Everyone who can sign in as a member, one entry per email, for the admin's Preview search. `key` is a record ID, so emails stay out of addresses. */
+export async function directory(): Promise<DirectoryEntry[]> {
+  const byEmail = new Map<string, DirectoryEntry>();
+  const add = (key: string, name: string, email: string, role: string) => {
+    const address = norm(email);
+    if (!address || !name.trim()) return;
+    const e = byEmail.get(address) ?? { key, name: name.trim(), email: address, roles: [] };
+    if (!e.roles.includes(role)) e.roles.push(role);
+    byEmail.set(address, e);
+  };
+  for (const { base, term } of await introBases()) {
+    if (PORTAL_CODES.includes(term.code as (typeof PORTAL_CODES)[number])) {
+      const roster = await getRoster();
+      for (const f of roster.facilitators) add(f.id, f.name, f.emails[0] ?? "", `${term.code} facilitator`);
+      for (const f of roster.fellows) if (TOOK_PART(f.status)) add(f.id, f.name, f.email || f.emails[0] || "", `${term.code} fellow`);
+      continue;
+    }
+    const [facilitators, fellows] = await Promise.all([
+      readTable(base.id, "Facilitators", ["Full Name", "Email"]).catch(() => []),
+      readTable(base.id, "Fellows", ["Name", "Email", "Status"]).catch(() => []),
+    ]);
+    for (const r of facilitators) add(r.id, str(r.fields["Full Name"]), emailsIn(r.fields["Email"])[0] ?? "", `${term.code} facilitator`);
+    for (const r of fellows) if (TOOK_PART(str(r.fields["Status"]))) add(r.id, str(r.fields["Name"]), emailsIn(r.fields["Email"])[0] ?? "", `${term.code} fellow`);
+  }
+  return [...byEmail.values()].sort((a, b) => a.name.localeCompare(b.name));
 }

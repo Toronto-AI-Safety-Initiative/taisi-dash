@@ -8,6 +8,7 @@ export function TopNav() {
   const items = [
     { href: "/", label: "Programs", on: path === "/" || /^\/[sf]\d{2}(\/|$)/.test(path) },
     { href: "/calendar", label: "Calendar", on: path.startsWith("/calendar") },
+    { href: "/preview", label: "Preview", on: path.startsWith("/preview") },
   ];
   return (
     <nav className="topnav" aria-label="Portal">

@@ -21,6 +21,7 @@ import Readings from "@/fp/components/Readings";
 import PreviewFrame from "@/fp/components/PreviewFrame";
 import TopBar from "@/fp/components/TopBar";
 import { trackShort } from "@/fp/lib/plan";
+import { asset } from "@/fp/assets";
 import WeekMenu from "@/fp/components/WeekMenu";
 import {
   DEMO_FELLOWS,
@@ -325,7 +326,10 @@ export default async function Portal({ searchParams }: { searchParams: Promise<P
   const dashboardName = owner ? `${owner.split(" ")[0]}'s dashboard` : "Your dashboard";
 
   return (
-    <>
+    <div className="fellow-look">
+      {/* Watercolour as atmosphere: one wash behind the top of the page, one at the end. */}
+      <img className="fl-wash is-top" src={asset("/assets/wash-portrait-lilac.svg")} alt="" />
+      <img className="fl-wash is-low" src={asset("/assets/wash-portrait-rose.svg")} alt="" />
       {viewer.preview && <PreviewFrame />}
       <TopBar
         title={dashboardName}
@@ -440,16 +444,19 @@ export default async function Portal({ searchParams }: { searchParams: Promise<P
       </TopBar>
 
       {!isFellow && viewer.cohorts.length > 1 && (
-        <div className="mx-auto flex max-w-[1440px] flex-wrap gap-1.5 px-4 pt-4 sm:px-6">
-          {viewer.cohorts.map((c) => (
-            <Link
-              key={c.id}
-              href={href(week, tab, c.id)}
-              className={`rounded-full px-3 py-1 text-[13px] font-semibold ${c.id === cohort?.id ? "bg-accent text-white" : "bg-card text-text-secondary ring-1 ring-line hover:text-accent"}`}
-            >
-              {c.label}
-            </Link>
-          ))}
+        <div className="mx-auto max-w-[1600px] px-4 pt-4 sm:px-6">
+          <nav className="fl-tabs" aria-label="Cohorts">
+            {viewer.cohorts.map((c) => (
+              <Link
+                key={c.id}
+                href={href(week, tab, c.id)}
+                aria-current={c.id === cohort?.id ? "page" : undefined}
+                className={`fl-tab px-3.5 py-2 text-[14px] font-semibold ${c.id === cohort?.id ? "is-open" : ""}`}
+              >
+                {c.label}
+              </Link>
+            ))}
+          </nav>
         </div>
       )}
 
@@ -459,17 +466,15 @@ export default async function Portal({ searchParams }: { searchParams: Promise<P
       >
         {/* What they've told us about upcoming sessions, and where each stands. */}
         {isFellow && switcher && (switcher.requests.length > 0 || permanent) && (
-          <section className="card mb-5 px-5 py-4">
-            <p className="text-[12px] font-semibold tracking-[0.1em] text-muted uppercase">Your session changes</p>
-            <ul className="mt-2 space-y-1.5">
+          <section className="card mb-6 px-5 py-4 sm:px-6">
+            <h2 className="text-[19px]">Your session changes</h2>
+            <ul className="mt-2.5 space-y-2">
               {permanent && (
                 <li className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14.5px]">
                   <span>
                     Move to <span className="font-semibold">{permanent.toName}</span> for good
                   </span>
-                  <span
-                    className={`rounded-full px-2 text-[12px] leading-[20px] font-semibold ${permanent.status === "Approved" ? "bg-live/15 text-live" : permanent.status === "Declined" ? "bg-danger/10 text-danger" : "bg-black/[0.06] text-text-secondary"}`}
-                  >
+                  <span className={`fl-status ${permanent.status === "Approved" ? "is-good" : permanent.status === "Declined" ? "is-bad" : ""}`}>
                     {permanent.status === "Pending" ? "Waiting for approval" : permanent.status}
                   </span>
                 </li>
@@ -481,12 +486,12 @@ export default async function Portal({ searchParams }: { searchParams: Promise<P
                   const when = switcher!.weeks.find((x) => x.week === r.week)?.label ?? `Week ${r.week}`;
                   const state =
                     r.status === "Approved"
-                      ? { text: "Approved", style: "bg-live/15 text-live" }
+                      ? { text: "Approved", style: "is-good" }
                       : r.status === "Declined"
-                        ? { text: "Declined", style: "bg-danger/10 text-danger" }
+                        ? { text: "Declined", style: "is-bad" }
                         : r.status === "Noted"
                           ? null
-                          : { text: "Waiting for approval", style: "bg-black/[0.06] text-text-secondary" };
+                          : { text: "Waiting for approval", style: "" };
                   return (
                     <li key={r.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[14.5px]">
                       <span>
@@ -500,7 +505,7 @@ export default async function Portal({ searchParams }: { searchParams: Promise<P
                           </>
                         )}
                       </span>
-                      {state && <span className={`rounded-full px-2 text-[12px] leading-[20px] font-semibold ${state.style}`}>{state.text}</span>}
+                      {state && <span className={`fl-status ${state.style}`}>{state.text}</span>}
                     </li>
                   );
                 })}
@@ -510,15 +515,15 @@ export default async function Portal({ searchParams }: { searchParams: Promise<P
         {/* Week 6 ends with the end of fellowship feedback, which includes
             that session's feedback. */}
         {isFellow && week === 6 && (
-          <section className="card mb-5 border-2 border-accent/25 px-5 py-5">
-            <h2 className="text-[19px] font-semibold">End of fellowship feedback</h2>
-            <p className="mt-1 text-[14.5px] text-text-secondary">Your week 6 session feedback, and a few questions about the whole fellowship. It takes about 15 minutes.</p>
+          <section className="card fl-raised mb-8 px-5 py-5 sm:px-7 sm:py-6">
+            <h2 className="text-[24px] leading-tight">End of fellowship feedback</h2>
+            <p className="mt-1.5 text-[15.5px] text-text-secondary">Your week 6 session feedback, and a few questions about the whole fellowship. It takes about 15 minutes.</p>
             <FinalFeedbackStart sent={finalSent} />
           </section>
         )}
         {/* From week 2 on, the one thing to do is the session feedback. */}
         {isFellow && week >= 2 && week < 6 && ATTENDANCE_FIELDS[week] && weekInfo && (
-          <section className="card mb-5 px-5 py-4">
+          <section className="card mb-6 px-5 py-4">
             <ul>
               <FeedbackTodo key={week} week={week} sent={(viewer.person as Fellow).feedbackWeeks.includes(week)} ticked={(viewer.person as Fellow).ticked ?? []} />
             </ul>
@@ -539,7 +544,7 @@ export default async function Portal({ searchParams }: { searchParams: Promise<P
           />
         )}
         {!weekInfo ? (
-          <p className="text-[15px] text-muted">Nothing has been posted yet. Check back soon.</p>
+          <p className="text-[16px] text-muted">Nothing has been posted yet. Check back soon.</p>
         ) : isFellow ? (
           (() => {
             const page = (w: Week, rs: Reading[], key: string, heading = true) => (
@@ -606,7 +611,7 @@ export default async function Portal({ searchParams }: { searchParams: Promise<P
           ))}
         </div>
       )}
-    </>
+    </div>
   );
 }
 
@@ -647,7 +652,7 @@ function scheduleNote(c: Cohort | null | undefined, week: number) {
 
 // A highlighted note above a week's page.
 function Callout({ children }: { children: React.ReactNode }) {
-  return <div className="mb-5 rounded-[14px] border border-accent/30 bg-accent/[0.06] px-5 py-3.5 text-[14.5px] leading-relaxed">{children}</div>;
+  return <div className="fl-callout">{children}</div>;
 }
 
 function DocIcon() {
@@ -658,12 +663,15 @@ function DocIcon() {
   );
 }
 
+// The week's title, with the intro fellowship's shard (this week's piece of
+// it, as on the public curriculum) on the right, which the intro wraps around.
 function WeekHeading({ week, note }: { week: Week; note?: string }) {
   return (
-    <header className="mb-5">
-      <p className="text-[12px] font-semibold tracking-[0.14em] text-muted uppercase">Week {week.number}</p>
-      {week.title && <h1 className="mt-0.5 text-[21px] leading-snug font-semibold">{week.title}</h1>}
-      {note && <p className="mt-2 text-[14px] text-muted">{note}</p>}
+    <header className="mb-6">
+      <img className="fl-shard" src={asset(week.number >= 0 && week.number <= 6 ? `/site/shard-week-${week.number}.svg` : "/assets/shards/shard-4.svg")} alt="" />
+      <p className="fl-kicker">Week {week.number}</p>
+      {week.title && <h1 className="mt-1.5 text-[clamp(28px,3vw,38px)] leading-[1.12] tracking-[-0.018em]">{week.title}</h1>}
+      {note && <p className="mt-2.5 text-[14.5px] text-muted">{note}</p>}
     </header>
   );
 }
@@ -672,7 +680,7 @@ function WeekHeading({ week, note }: { week: Week; note?: string }) {
 function Goals({ week }: { week: Week }) {
   if (!week.goals.trim()) return null;
   return (
-    <div className="mb-6 px-1 text-text">
+    <div className="mb-8 text-text">
       <Markdown>{week.goals}</Markdown>
     </div>
   );
@@ -770,7 +778,7 @@ async function FacilitatorWeek({
       const section = (w: Week, rs: Reading[], key: string) => (
         <section>
           {w.nextWeek.trim() && <NextWeekLink />}
-          {w !== week && w.title && <h2 className="mb-3 text-[18px] font-semibold">{w.title}</h2>}
+          {w !== week && w.title && <h2 className="mb-3 text-[24px] leading-tight">{w.title}</h2>}
           <Goals week={w} />
           {cohort && editable ? (
             <MemoEditor key={`${cohort.id}:${week.number}`} cohortId={cohort.id} week={week.number} initial={memo} />
@@ -815,7 +823,7 @@ async function FacilitatorWeek({
     const named = await getNamedFeedback();
     const requestList = mine.length > 0 && (
       <section className="mb-8">
-        <h3 className="mb-2 text-[15px] font-semibold">Requests to miss or switch a session</h3>
+        <h3 className="mb-3 text-[19px]">Requests to miss or switch a session</h3>
         <RequestList
           capacity={CAPACITY}
           empty=""
@@ -904,21 +912,18 @@ async function FacilitatorWeek({
           )}
         </Callout>
       )}
-      <nav className="mb-5 flex flex-wrap gap-1" aria-label="Week sections">
+      <nav className="fl-tabs mb-6 clear-both" aria-label="Week sections">
         {tabs.map(([key, label]) => {
           const pinned = pins.includes(key);
           const open = tab === key;
           const beside = !open && shown.includes(key);
           return (
-            <span
-              key={key}
-              className={`flex items-center rounded-[10px] ${open ? "bg-accent text-white" : beside ? "bg-accent/10 text-accent" : "text-text-secondary"}`}
-            >
+            <span key={key} className={`fl-tab ${open ? "is-open" : beside ? "is-beside" : ""}`}>
               <Link
                 href={link(key, pins)}
                 scroll={false}
                 aria-current={open ? "page" : undefined}
-                className={`py-1.5 pl-3 text-[14px] font-semibold ${open ? "" : "hover:text-accent"}`}
+                className="py-2 pl-3.5 text-[14px] font-semibold"
               >
                 {label}
               </Link>
@@ -928,7 +933,7 @@ async function FacilitatorWeek({
                 scroll={false}
                 aria-label={pinned ? `Unpin ${label}` : `Pin ${label}`}
                 title={pinned ? "Unpin" : "Pin, to open it beside the other pinned tabs"}
-                className={`flex h-8 items-center pr-2.5 pl-1.5 ${pinned ? "" : "opacity-35 hover:opacity-100"}`}
+                className={`flex h-9 items-center pr-3 pl-1.5 ${pinned ? "" : "opacity-40 hover:opacity-100"}`}
               >
                 <PinIcon filled={pinned} />
               </Link>

@@ -260,7 +260,7 @@ function ReadingItem({ reading, log, editable }: { reading: Reading; log?: Readi
             }}
             title={draft.done ? "Click to mark unread" : "Mark as read"}
             className={`flex h-8 items-center gap-1.5 border px-2.5 text-[12.5px] font-semibold transition-colors ${
-              draft.done ? "border-accent bg-accent text-white" : "border-line text-muted hover:border-accent hover:text-accent"
+              draft.done ? "border-[var(--lilac)] bg-accent/10 text-accent" : "border-line bg-white text-muted hover:border-accent hover:text-accent"
             }`}
           >
             {draft.done && (
@@ -354,7 +354,7 @@ function ReadingMenu({
         </svg>
       </button>
       {open && (
-        <form onSubmit={save} className="card absolute right-0 z-30 mt-1 w-[220px] p-3 shadow-[0_14px_32px_rgba(60,30,10,0.14)]">
+        <form onSubmit={save} className="card absolute right-0 z-30 mt-1 w-[220px] p-3 shadow-[0_1px_2px_rgba(24,20,31,0.04),0_20px_48px_-20px_rgba(58,14,99,0.28)]">
           <label className="text-[13px] font-semibold" htmlFor={`time-${title}`}>
             How long did it take?
           </label>
@@ -540,8 +540,8 @@ function Stars({ value, onChange, label }: { value: number | null; onChange: (v:
           <svg width="15" height="15" viewBox="0 0 20 20" aria-hidden>
             <path
               d="M10 1.8l2.5 5.3 5.7.7-4.2 4 1.1 5.7L10 14.7l-5.1 2.8 1.1-5.7-4.2-4 5.7-.7z"
-              fill={n <= shown ? "var(--color-amber)" : "none"}
-              stroke={n <= shown ? "var(--color-amber-deep)" : "rgba(90,60,30,0.3)"}
+              fill={n <= shown ? "var(--star-fill, var(--color-amber))" : "none"}
+              stroke={n <= shown ? "var(--star-line, var(--color-amber-deep))" : "var(--star-empty, rgba(90,60,30,0.3))"}
               strokeWidth="1.2"
               strokeLinejoin="round"
             />
@@ -591,7 +591,7 @@ function TimeQuestion({ reading, onDone }: { reading: Reading; onDone: () => voi
   ] as const;
   return (
     <div className="basis-full rounded-xl border border-line bg-paper px-4 py-3">
-      <p className="text-[12px] font-semibold tracking-[0.1em] text-muted uppercase">Quick question for this week</p>
+      <p className="fl-kicker">Quick question for this week</p>
       <p className="mt-0.5 text-[14.5px] font-semibold">How long did this reading take?</p>
       <div className="mt-2.5 grid grid-cols-3 gap-2">
         {choices.map(([value, label]) => (

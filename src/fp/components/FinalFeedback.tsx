@@ -140,8 +140,8 @@ function Sections({ sections, weeks, answers, set, flagged }: { sections: Sectio
   return (
     <>
       {sections.map((s, i) => (
-        <section key={s.title ?? i} className={`space-y-5 ${s.title ? "border-t border-line pt-5" : ""}`}>
-          {s.title && <h4 className="text-[12px] font-semibold tracking-[0.1em] text-muted uppercase">{s.title}</h4>}
+        <section key={s.title ?? i} className={`space-y-6 ${s.title ? "pt-6" : ""}`}>
+          {s.title && <h3 className="text-[22px] leading-tight">{s.title}</h3>}
           {s.questions
             .filter((q) => asked(q, answers))
             .map((q) => (
@@ -160,7 +160,7 @@ function Item({ q, weeks, answers, set, flagged }: { q: Question; weeks: SurveyW
   return (
     <div id={`final-${q.id}`} className="scroll-mt-24">
       {q.blurb && (
-        <div className="mb-3 space-y-2 rounded-xl bg-accent/[0.06] px-4 py-3 text-[14px] leading-relaxed text-text">
+        <div className="mb-3 space-y-2 rounded-[12px] bg-[var(--lilac-wash)] px-4 py-3 text-[14.5px] leading-relaxed text-text">
           {q.blurb.split("\n").map((p) => (
             <p key={p}>{withLinks(p)}</p>
           ))}
@@ -170,13 +170,13 @@ function Item({ q, weeks, answers, set, flagged }: { q: Question; weeks: SurveyW
         {(button) => (
           <>
             <div className="flex items-start justify-between gap-3">
-              <p className="text-sm font-semibold">
+              <p className="fl-question">
                 {q.text}
                 {q.required && <Star />}
               </p>
               {button}
             </div>
-            {q.help && <span className="mt-0.5 block text-[13px] text-muted">{q.help}</span>}
+            {q.help && <span className="mt-1 block text-[13.5px] text-muted">{q.help}</span>}
             <div className="mt-2">
               <Answer q={q} weeks={weeks} answers={answers} set={set} />
             </div>

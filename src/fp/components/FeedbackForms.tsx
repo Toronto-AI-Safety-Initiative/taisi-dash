@@ -233,7 +233,7 @@ function SessionForm({ cohortId, week, weeks, onSent }: FormProps) {
 
   return (
     <form
-      className="space-y-5"
+      className="space-y-6"
       onSubmit={(e) => {
         e.preventDefault();
         submit({ cohort: cohortId });
@@ -278,7 +278,7 @@ function SessionForm({ cohortId, week, weeks, onSent }: FormProps) {
         onChange={(v) => set("prepTime", v)}
         required
       />
-      <h3 className="border-t border-line pt-5 text-[12px] font-semibold tracking-[0.1em] text-muted uppercase">Optional</h3>
+      <h3 className="pt-4 text-[21px]">Optional</h3>
       <Scale label="Food" help="1 is poor, 5 is great." max={5} value={f.food} onChange={(v) => set("food", v)} />
       <Text
         label="Which topic do you think you currently have a poor understanding of, if any?"
@@ -302,7 +302,7 @@ function AnonymousForm() {
   const { f, set, submit, footer } = useFeedbackForm("anonymous", { message: "" }, "anonymous");
   return (
     <form
-      className="space-y-5"
+      className="space-y-6"
       onSubmit={(e) => {
         e.preventDefault();
         submit();
@@ -342,7 +342,7 @@ function ReportForm({ cohortId, cohorts, week, weeks, onSent }: FormProps & { co
 
   return (
     <form
-      className="space-y-5"
+      className="space-y-6"
       onSubmit={(e) => {
         e.preventDefault();
         submit({ cohort: f.cohort || cohortId });
@@ -394,7 +394,7 @@ function Highlights({
   const nameOf = (id: string) => people.find((p) => p.id === id)?.name ?? "Someone";
   return (
     <div>
-      <p className="text-sm font-semibold">Anyone who did especially well, or we should talk to?</p>
+      <p className="fl-question">Anyone who did especially well, or we should talk to?</p>
       <Help text="One of the best ways you can help TAISI is by identifying strong fellows that TAISI execs can reach out to, to build a warm relationship and keep in touch with. Did anyone do particularly well in today's conversation? Are you excited about this person pursuing AI safety full time?" />
       {value.length > 0 && (
         <ul className="mt-2 space-y-2">
@@ -442,7 +442,7 @@ function Highlights({
 }
 
 function Help({ text }: { text?: string }) {
-  return text ? <span className="mt-0.5 block text-[13px] font-normal text-muted">{text}</span> : null;
+  return text ? <span className="mt-1 block font-sans text-[13.5px] leading-snug font-normal tracking-normal text-muted">{text}</span> : null;
 }
 
 function WeekSelect({ value, weeks, onChange, help }: { value: number; weeks: number[]; onChange: (v: number) => void; help?: string }) {
@@ -471,19 +471,19 @@ function Scale({
 }) {
   return (
     <fieldset>
-      <legend className="text-sm font-semibold">
+      <legend className="fl-question">
         {label}
         {required && <Star />}
         <Help text={help} />
       </legend>
-      <div className="mt-1.5 flex flex-wrap gap-1">
+      <div className="mt-2.5 flex flex-wrap gap-2">
         {Array.from({ length: max }, (_, i) => i + 1).map((n) => (
           <button
             key={n}
             type="button"
             aria-pressed={value === n}
             onClick={() => onChange(value === n && !required ? null : n)}
-            className={`h-9 w-9 border text-[14px] font-semibold tabular-nums ${value === n ? "border-accent bg-accent text-white" : "border-line text-text-secondary hover:border-accent hover:text-accent"}`}
+            className="fl-choice is-sm w-11 justify-center tabular-nums"
           >
             {n}
           </button>
@@ -533,7 +533,7 @@ function Text({
 }) {
   return (
     <label className="block">
-      <span className="text-sm font-semibold">
+      <span className="fl-question">
         {label}
         {required && <Star />}
       </span>

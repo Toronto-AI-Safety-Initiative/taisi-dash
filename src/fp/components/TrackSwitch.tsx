@@ -13,24 +13,21 @@ export default function TrackSwitch({ views }: { views: { label: string; content
   const heading = (other ? alt : own).heading;
   return (
     <>
-      <div className={`flex items-start gap-3 ${heading ? "justify-between" : "mb-5 justify-end"}`}>
-        {heading && <div className="min-w-0 flex-1">{heading}</div>}
+      {/* The heading, then the switch under it as a quiet link. */}
+      {heading}
+      <div className={heading ? "-mt-3 mb-6" : "mb-5"}>
         {other ? (
-          <button type="button" onClick={() => setOther(false)} className="btn btn-secondary shrink-0 px-3 py-1.5 text-[13px]">
+          <button type="button" onClick={() => setOther(false)} className="inline-flex items-center gap-1.5 rounded-md py-1 text-[14px] font-semibold text-accent hover:text-accent-hover">
             ← Back to the {own.label.toLowerCase()}
           </button>
         ) : (
-          <button
-            type="button"
-            onClick={() => setOther(true)}
-            className="shrink-0 rounded-[10px] border border-dashed border-text-secondary/50 px-3 py-1.5 text-[13px] font-semibold text-text-secondary hover:border-accent hover:text-accent"
-          >
-            See the {alt.label.toLowerCase()}
+          <button type="button" onClick={() => setOther(true)} className="inline-flex items-center gap-1.5 rounded-md py-1 text-[14px] font-semibold text-accent hover:text-accent-hover">
+            See the {alt.label.toLowerCase()} →
           </button>
         )}
       </div>
       {other && alt.warning && (
-        <p role="status" className="mb-5 rounded-xl border border-amber bg-amber-mist px-4 py-3 text-[14px] font-semibold text-plum-deep">
+        <p role="status" className="mb-6 rounded-[12px] border border-[#f2daae] bg-[var(--warn-wash)] px-4 py-3 text-[14.5px] font-semibold text-[var(--warn)]">
           {alt.warning}
         </p>
       )}
