@@ -18,7 +18,7 @@ export default async function FinalFeedbackPage() {
   return (
     <div className="fellow-look">
       <img className="fl-wash is-top" src={asset("/assets/wash-portrait-lilac.svg")} alt="" />
-      <header className="fl-top">
+      <header className="fl-top is-flat">
         <div className="mx-auto flex max-w-[720px] items-center justify-between gap-3 px-4 py-4 sm:px-6">
           <span className="flex items-center gap-3">
             <TaisiMark detail="compact" className="h-8 w-8 shrink-0" />
