@@ -572,3 +572,19 @@ button.mk:hover { border-color: var(--purple); }
 .board footer { display: flex; gap: 14px; padding: 8px 14px 12px; border-top: 1px solid var(--line); font-size: 14px; }
 .savebar { position: sticky; top: 8px; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 14px; padding: 12px 18px; background: var(--card); border: 1px solid var(--purple); border-radius: var(--r-sm); box-shadow: 0 10px 24px rgba(40, 20, 60, .1); font-size: 14.5px; }
 .savebar > span { flex: 1; min-width: 200px; }
+
+/* Drawing board: undated drafts above the month grid, drag onto a day. */
+.board { margin-bottom: 16px; padding: 16px 18px; background: var(--card); border: 1px dashed var(--line-strong); border-radius: var(--r); display: grid; gap: 12px; }
+.board-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 14px; }
+.board-head h2 { font-size: 22px; }
+.board-head .muted { font-size: 13.5px; }
+.board-items { display: flex; flex-wrap: wrap; gap: 8px; min-height: 30px; }
+.board .ev { display: inline-block; max-width: 100%; padding: 5px 10px; border-radius: 6px; background: var(--kw); color: var(--ink); font-size: 13.5px; border-left: 3px solid var(--k); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.board .ev .t { color: var(--muted); }
+.ev.draft { cursor: grab; background: repeating-linear-gradient(135deg, var(--kw) 0 6px, #fff 6px 9px); outline: 1px dashed var(--k); outline-offset: -1px; }
+.ev.draft:active { cursor: grabbing; }
+.drop-over { box-shadow: inset 0 0 0 2px var(--purple); }
+.dnd.busy { opacity: .7; pointer-events: none; }
+.add-draft { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.add-draft input, .add-draft select { height: 36px; padding: 0 10px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: #fff; font: 400 14px var(--sans); color: var(--ink); }
+.add-draft input { min-width: 260px; }

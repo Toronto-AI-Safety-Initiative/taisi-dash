@@ -38,6 +38,7 @@ export const CALENDAR_FIELDS: Record<string, unknown>[] = [
   { name: "Source", type: "singleSelect", options: choices(["Luma", "Manual"]) },
   { name: "Luma ID", type: "singleLineText", description: "The slug from luma.com/<slug>. Sync from Luma matches on it." },
   { name: "Notes", type: "multilineText" },
+  { name: "Draft", type: "checkbox", options: { icon: "check", color: "orangeBright" }, description: "A planning draft. Shown dashed on the dash calendar; with no Start it waits on the drawing board. Untick when the date is final." },
 ];
 
 export type CalendarItem = {
@@ -55,12 +56,14 @@ export type CalendarItem = {
   attended: number | null;
   isPublic: boolean;
   source: string;
+  draft: boolean;
+  notes: string;
 };
 
 export type CalendarState =
   | { state: "no-base" }
   | { state: "no-table"; baseId: string }
-  | { state: "ready"; baseId: string; tableId: string; items: CalendarItem[] };
+  | { state: "ready"; baseId: string; tableId: string; items: CalendarItem[]; board: CalendarItem[] };
 
 export async function calendarBase() {
   return (await listBases()).find((b) => b.name === CALENDAR_BASE) ?? null;
@@ -72,29 +75,31 @@ export async function loadCalendar(): Promise<CalendarState> {
   const table = await findTable(base.id, CALENDAR_TABLE);
   if (!table) return { state: "no-table", baseId: base.id };
   const rows = await readTable(base.id, CALENDAR_TABLE, CALENDAR_FIELDS.map((f) => f.name as string), 30_000);
-  const items: CalendarItem[] = rows
-    .filter((r) => str(r.fields["Start"]))
-    .map((r) => {
-      const f = r.fields;
-      return {
-        id: r.id,
-        name: str(f["Name"]) || "Untitled",
-        kind: (KINDS as readonly string[]).includes(str(f["Kind"])) ? (str(f["Kind"]) as Kind) : "Event",
-        start: str(f["Start"]),
-        end: str(f["End"]),
-        allDay: !!f["All day"],
-        type: str(f["Type"]),
-        program: str(f["Program"]),
-        location: str(f["Location"]),
-        link: str(f["Link"]),
-        registered: num(f["Registered"]),
-        attended: num(f["Attended"]),
-        isPublic: !!f["Public"],
-        source: str(f["Source"]),
-      };
-    })
-    .sort((a, b) => a.start.localeCompare(b.start));
-  return { state: "ready", baseId: base.id, tableId: table.id, items };
+  const all: CalendarItem[] = rows.map((r) => {
+    const f = r.fields;
+    return {
+      id: r.id,
+      name: str(f["Name"]) || "Untitled",
+      kind: (KINDS as readonly string[]).includes(str(f["Kind"])) ? (str(f["Kind"]) as Kind) : "Event",
+      start: str(f["Start"]),
+      end: str(f["End"]),
+      allDay: !!f["All day"],
+      type: str(f["Type"]),
+      program: str(f["Program"]),
+      location: str(f["Location"]),
+      link: str(f["Link"]),
+      registered: num(f["Registered"]),
+      attended: num(f["Attended"]),
+      isPublic: !!f["Public"],
+      source: str(f["Source"]),
+      draft: !!f["Draft"],
+      notes: str(f["Notes"]),
+    };
+  });
+  const items = all.filter((i) => i.start).sort((a, b) => a.start.localeCompare(b.start));
+  // The drawing board: drafts with no date yet, waiting to be dragged onto a day.
+  const board = all.filter((i) => !i.start && i.draft).sort((a, b) => a.name.localeCompare(b.name));
+  return { state: "ready", baseId: base.id, tableId: table.id, items, board };
 }
 
 export async function setUpCalendar(): Promise<string> {
@@ -142,4 +147,50 @@ export async function syncLuma(): Promise<{ added: number; updated: number; erro
   }
   await writeRecords(cal.baseId, cal.tableId, creates, updates);
   return { added: creates.length, updated: updates.length, errors };
+}
+
+// Drawing board writes. Only rows ticked Draft can be moved here, so a real
+// event is never shifted by a stray drag.
+
+const TZ = "America/Toronto";
+const torontoDay = (iso: string) => new Intl.DateTimeFormat("en-CA", { timeZone: TZ }).format(new Date(iso));
+const torontoTime = (iso: string) =>
+  new Intl.DateTimeFormat("en-GB", { timeZone: TZ, hour: "2-digit", minute: "2-digit", hourCycle: "h23" }).format(new Date(iso));
+/** The instant that is `hhmm` on `day` in Toronto (handles daylight time). */
+function torontoInstant(day: string, hhmm: string): string {
+  for (const off of ["-05:00", "-04:00"]) {
+    const iso = new Date(`${day}T${hhmm}:00${off}`).toISOString();
+    if (torontoDay(iso) === day && torontoTime(iso) === hhmm) return iso;
+  }
+  return new Date(`${day}T${hhmm}:00-05:00`).toISOString();
+}
+
+/** Puts a draft on `day` (YYYY-MM-DD), keeping its time and length, or back on the board when `day` is null. */
+export async function moveDraft(id: string, day: string | null) {
+  const cal = await loadCalendar();
+  if (cal.state !== "ready") throw new Error("Set up the calendar first.");
+  const item = [...cal.items, ...cal.board].find((i) => i.id === id);
+  if (!item) throw new Error("That item is no longer in the calendar.");
+  if (!item.draft) throw new Error("Only drafts can be moved here. Change real dates in Airtable.");
+  let fields: Record<string, unknown>;
+  if (!day) fields = { Start: null, End: null };
+  else {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error("Bad date.");
+    const hhmm = item.start && !item.allDay ? torontoTime(item.start) : "12:00";
+    const start = torontoInstant(day, hhmm);
+    const length = item.start && item.end ? Date.parse(item.end) - Date.parse(item.start) : null;
+    fields = { Start: start, End: length != null && length >= 0 ? new Date(Date.parse(start) + length).toISOString() : null };
+    if (!item.start) fields["All day"] = true;
+  }
+  await writeRecords(cal.baseId, cal.tableId, [], [{ id, fields }]);
+}
+
+/** Adds a new undated draft to the drawing board. */
+export async function addDraft(name: string, kind: string) {
+  const cal = await loadCalendar();
+  if (cal.state !== "ready") throw new Error("Set up the calendar first.");
+  const clean = name.trim().slice(0, 200);
+  if (!clean) throw new Error("Give the draft a name.");
+  const k = (KINDS as readonly string[]).includes(kind) && !(DAY_KINDS as readonly string[]).includes(kind) ? kind : "Event";
+  await writeRecords(cal.baseId, cal.tableId, [{ Name: clean, Kind: k, Draft: true, Source: "Manual" }], []);
 }
