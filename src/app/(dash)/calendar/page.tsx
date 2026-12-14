@@ -6,6 +6,7 @@ import { CALENDAR_BASE, CALENDAR_TABLE, DAY_KINDS, KINDS, loadCalendar, type Cal
 import { Shell } from "@/components/Shell";
 import { FilterMenu, Segmented } from "@/components/Filters";
 import { CalendarAction } from "./CalendarActions";
+import { AddDraft, DraftDnD } from "./DraftBoard";
 
 export const metadata: Metadata = { title: "Calendar" };
 export const dynamic = "force-dynamic";
@@ -141,6 +142,23 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
               </div>
 
               {view === "month" ? (
+                <DraftDnD>
+                <section className="board" data-board>
+                  <div className="board-head">
+                    <h2>Drawing board</h2>
+                    <span className="muted">Drafts with no date. Drag one onto a day; drag it back here to take the date off. Untick Draft in Airtable when a date is final.</span>
+                  </div>
+                  <div className="board-items">
+                    {cal.board.map((i) => (
+                      <span key={i.id} className={`ev draft ${KIND_CLASS[i.kind]}`} draggable data-draft={i.id} title={i.notes || i.name}>
+                        {i.name}
+                        {i.notes && <span className="t"> · {i.notes}</span>}
+                      </span>
+                    ))}
+                    {!cal.board.length && <span className="muted">Nothing waiting. Add a draft below.</span>}
+                  </div>
+                  <AddDraft />
+                </section>
                 <div className="month">
                   {["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"].map((d) => <div key={d} className="dow">{d}</div>)}
                   {cells.map((c) => {
@@ -149,18 +167,28 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                     // Label a period on its first day and at the start of each week it runs into.
                     const label = sh && (sh.first || new Date(`${c.iso}T12:00:00Z`).getUTCDay() === 1);
                     return (
-                      <div key={c.iso} className={`day${c.inMonth ? "" : " out"}${c.iso === today ? " today" : ""}${sh ? ` ${KIND_CLASS[sh.kind]}` : ""}`} title={sh?.name}>
+                      <div key={c.iso} data-day={c.iso} className={`day${c.inMonth ? "" : " out"}${c.iso === today ? " today" : ""}${sh ? ` ${KIND_CLASS[sh.kind]}` : ""}`} title={sh?.name}>
                         <span className="n">{c.day}{label && <span className="period">{sh.name}</span>}</span>
-                        {its.slice(0, 3).map((i) => (
-                          <a key={i.id} className={`ev ${KIND_CLASS[i.kind]}`} href={i.link || airtableUrl(cal.baseId, cal.tableId)} target="_blank" rel="noreferrer" title={`${i.name}\n${when(i)}${i.location ? ` · ${i.location}` : ""}${i.registered != null ? `\n${i.registered} registered` : ""}`}>
+                        {(its.some((i) => i.draft) ? its : its.slice(0, 3)).map((i) => (
+                          <a
+                            key={i.id}
+                            className={`ev ${KIND_CLASS[i.kind]}${i.draft ? " draft" : ""}`}
+                            href={i.link || airtableUrl(cal.baseId, cal.tableId)}
+                            target="_blank"
+                            rel="noreferrer"
+                            draggable={i.draft || undefined}
+                            data-draft={i.draft ? i.id : undefined}
+                            title={`${i.draft ? "Draft: drag to another day, or back to the drawing board\n" : ""}${i.name}\n${when(i)}${i.location ? ` · ${i.location}` : ""}${i.registered != null ? `\n${i.registered} registered` : ""}${i.notes ? `\n${i.notes}` : ""}`}
+                          >
                             {!i.allDay && <span className="t">{time(i.start)}</span>} {i.name}
                           </a>
                         ))}
-                        {its.length > 3 && <span className="more-n">{its.length - 3} more</span>}
+                        {!its.some((i) => i.draft) && its.length > 3 && <span className="more-n">{its.length - 3} more</span>}
                       </div>
                     );
                   })}
                 </div>
+                </DraftDnD>
               ) : upcoming.length ? (
                 <div className="agenda">
                   {[...groups].map(([k, list]) => (
@@ -174,6 +202,7 @@ export default async function CalendarPage({ searchParams }: { searchParams: Pro
                               <span className="date"><b>{d.getUTCDate()}</b>{d.toLocaleDateString("en-CA", { weekday: "short", timeZone: "UTC" })}</span>
                               <span className="what">
                                 {i.link ? <a href={i.link} target="_blank" rel="noreferrer">{i.name}</a> : <span>{i.name}</span>}
+                                {i.draft && <span className="muted">Draft</span>}
                                 <span className="muted">{isDayKind(i.kind) ? `${range(ymd(i.start), i.end ? ymd(i.end) : ymd(i.start))} · ${i.kind === "Exams" ? "U of T exams" : "No classes"}` : [when(i), i.location, i.type || i.kind, i.program].filter(Boolean).join(" · ")}</span>
                               </span>
                               {i.registered != null && <span className="reg num">{i.registered} registered</span>}
